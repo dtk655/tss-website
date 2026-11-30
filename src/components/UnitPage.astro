@@ -206,8 +206,6 @@ const USE_IC = ['M12 3l9 16H3z M12 10v4 M12 17v.01', 'M4 17l5-5 4 4 7-8', 'M12 2
       <div class="ovx__side">
         <p class="ovx__k">Overview</p>
         <h2 class="ovx__h">{short}</h2>
-        {leadText.map((l) => <p class="ovx__lead">{l}</p>)}
-        {points.length > 0 && <ul class="ov__pts">{points.map((x) => <li>{x.text}</li>)}</ul>}
         {stageImg && (
           <div class="ovx__stage" data-ovx-stage><img src={stageImg} alt={display} loading="lazy" decoding="async" /></div>
         )}
@@ -1012,5 +1010,15 @@ const USE_IC = ['M12 3l9 16H3z M12 10v4 M12 17v.01', 'M4 17l5-5 4 4 7-8', 'M12 2
   @media (prefers-reduced-motion: reduce) {
     .ovx.js .ovx__row, .ovx.js .ovx__side > * { opacity: 1; transform: none; transition: none; }
     .ovx__stage img { transform: none; }
+  }
+
+  /* overview: both columns the same height; the product stage fills the left */
+  @media (min-width: 981px) {
+    .ovx__grid { align-items: stretch; }
+    .ovx__side { position: static; display: flex; flex-direction: column; }
+    .ovx .ovx__h { margin-bottom: 26px; }
+    .ovx__stage { flex: 1 1 auto; min-height: 280px; aspect-ratio: auto; margin: 0 0 24px; }
+    .ovx__stage img { width: 78%; height: 84%; }
+    .ovx__link { align-self: flex-start; }
   }
 </style>
