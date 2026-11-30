@@ -667,5 +667,7 @@ const ARROWS = [['none', 'None'], ['left', '←'], ['up-left', '↖'], ['up', '�
     .csx__show { width: min(100%, max(230px, calc((100svh - var(--hdr-full, 120px) - 330px) / 1.04))); gap: 8px; }
     .csx__tab { padding-top: 4px; font-size: .74rem; }
   }
+
+  @media (max-width: 640px) and (max-height: 640px) { .csx__call, .csx__lede { display: none; } }
 </style>
 

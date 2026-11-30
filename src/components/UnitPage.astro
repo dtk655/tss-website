@@ -1021,4 +1021,17 @@ const USE_IC = ['M12 3l9 16H3z M12 10v4 M12 17v.01', 'M4 17l5-5 4 4 7-8', 'M12 2
     .ovx__stage img { width: 78%; height: 84%; }
     .ovx__link { align-self: flex-start; }
   }
+
+  /* phones: secondary buttons share a row so the header fits the first screen */
+  @media (max-width: 640px) {
+    .un .un__hero .un__ctas { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .un .un__hero .un__ctas .ub { min-width: 0; padding-inline: 10px; }
+    .un .un__hero .un__ctas .ub--red { grid-column: 1 / -1; }
+    .un .un__hero--bleed .un__hin { display: flex; flex-direction: column; height: calc(100svh - var(--hdr-full, 120px)); min-height: 0; max-height: none; padding-bottom: clamp(10px, 2svh, 20px); }
+    .un .un__hero--bleed .un__media { order: -1; flex: 1 1 auto; height: auto; min-height: 130px; max-height: 52svh; }
+    .un .un__hero--bleed .un__copy { flex: none; }
+    .un .un__hero .un__h { font-size: clamp(1.7rem, min(8.4vw, 5svh), 2.4rem); }
+    .un .un__hero .un__lede { margin-bottom: clamp(10px, 2svh, 18px); }
+    .un .un__hero .un__hl { margin-top: clamp(12px, 2.2svh, 18px); padding-top: clamp(10px, 1.8svh, 16px); }
+  }
 </style>

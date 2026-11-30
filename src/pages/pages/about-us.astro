@@ -499,4 +499,11 @@ const ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 
     .abh__k, .abh .eqh__ln > span, .abh__lede, .abh__scroll, .abh__photo, .abh__year, .abh__scroll svg { animation: none; }
     .ms__img, .ms__copy { opacity: 1; translate: 0 0 !important; transition: none; }
   }
+
+  /* phones: shorter photo so the whole header fits the first screen */
+  @media (max-width: 640px) {
+    .abh { padding-block: clamp(14px, 3svh, 32px) clamp(16px, 3svh, 32px); }
+    .abh__photo img { aspect-ratio: auto; height: clamp(140px, calc(100svh - var(--hdr-full, 120px) - 370px), 300px); }
+    .abh__scroll { display: none; }
+  }
 </style>

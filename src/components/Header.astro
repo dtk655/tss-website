@@ -606,6 +606,15 @@ const megaTints = { cones: '#ffe7d2', barricades: '#e2edf8', 'water-filled-barri
   .menu-btn[aria-expanded="true"] svg path { d: path("M6 6L18 18M18 6L6 18"); }
   @media (prefers-reduced-motion: reduce) { .mdrw__panel, .mdrw__bg, .mdrw__in, .mdrw__sub { transition: none; } }
   .hdr__cta { border-radius: 999px; }
+
+  /* phones: a slimmer header so page headers get more of the first screen */
+  @media (max-width: 640px) {
+    .hdr__in, .hdr.is-stuck .hdr__in { height: 64px; }
+    .logo__img, .hdr.is-stuck .logo__img { height: 44px; }
+    .msearch { border-top: 0; padding-block: 0 10px; }
+    .msearch .search { height: 44px; }
+  }
+
 </style>
 <style is:global>
   .search__row--ask { width: 100%; border: 0; background: var(--red-tint); font: inherit; cursor: pointer; text-align: left; margin-bottom: 4px; }
