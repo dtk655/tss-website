@@ -770,6 +770,19 @@ const photos = [
   }
   .qs-pics.is-photo .qs-pic:last-child:nth-child(3n + 1) { grid-column: 1 / -1; }
   @media (max-width: 640px) { .qs-pics.is-photo .qs-pic:last-child:nth-child(3n + 1) { grid-column: auto; } .qs-pics.is-photo .qs-pic:last-child:nth-child(odd) { grid-column: 1 / -1; } }
+
+  .qs-files { display: grid; gap: 10px; }
+  .qs-files__add { display: inline-flex; align-items: center; gap: 9px; width: fit-content; min-height: 46px; padding: 0 18px; border: 1.5px dashed var(--line-dark); border-radius: 12px; background: #fff; cursor: pointer; font-size: .95rem; font-variation-settings: 'wght' 620; transition: border-color .2s, background .2s; }
+  .qs-files__add:hover { border-color: var(--ink); background: var(--haze, #f4f5f6); }
+  .qs-files__add svg { width: 18px; height: 18px; color: var(--red); }
+  .qs-files__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  .qs-files__list:empty { display: none; }
+  .qs-files__list li { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff; font-size: .92rem; }
+  .qs-files__n { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-variation-settings: 'wght' 600; }
+  .qs-files__list small { color: var(--steel); white-space: nowrap; }
+  .qs-files__list li.is-err small { color: var(--red); white-space: normal; text-align: right; }
+  .qs-files__list li.is-busy { opacity: .7; }
+  .qs-files__list button { width: 28px; height: 28px; border: 0; border-radius: 50%; background: var(--haze, #f4f5f6); font-size: 1.1rem; line-height: 1; cursor: pointer; color: var(--ink); }
 </style>
 
 <script>
@@ -856,6 +869,7 @@ const photos = [
   const LC_WORK = [
     ['shoulder', 'Shoulder work', 'On or just off the shoulder'], ['right', 'Right lane closure', 'Close the right travel lane'], ['left', 'Left lane closure', 'Close the left or fast lane'], ['interior', 'Center lane', 'Traffic on both sides'],
     ['double', 'Two or more lanes', 'Two lanes, one direction'], ['flagging', 'One lane, flaggers', 'Two-lane road, alternate traffic'], ['full', 'Full road closure', 'Close the road with a detour'], ['intersection', 'Intersection work', 'In or next to an intersection'],
+    ['shift', 'Lane shift', 'Traffic shifted around the work'], ['detour', 'Detour', 'Traffic sent another route'],
     ['ramp', 'Ramp work', 'Entrance or exit ramp'], ['sidewalk', 'Sidewalk or crosswalk', 'Pedestrian route closed'], ['mobile', 'Moving operation', 'Striping, sweeping, inspections'], ['unsure', 'Not sure', 'Describe it, we’ll recommend']
   ];
   const lcBadge = (txt, tone) => `<span class="qs-logo"><span class="qs-shield${tone ? ' qs-shield--' + tone : ''}">${txt}</span></span>`;
@@ -875,6 +889,8 @@ const photos = [
     else if (type === 'ramp') rp = true;
     else if (type === 'sidewalk') { lanes = 2; ped = true; }
     else if (type === 'mobile') mob = true;
+    const shf = type === 'shift', det = type === 'detour';
+    if (det) full = true;
     const top = 6, lh = (H - 12 - (sh || ped ? 8 : 0)) / lanes;
     let g = `<rect x="0" y="${top - 2}" width="${W}" height="${lanes * lh + 4 + (sh || ped ? 8 : 0)}" rx="5" fill="#2b3036"/>`;
     for (let i = 1; i < lanes; i++) g += `<line x1="4" x2="${W - 4}" y1="${top + i * lh}" y2="${top + i * lh}" stroke="${flag && i === 1 ? '#f5b800' : '#fff'}" stroke-width="1.4" stroke-dasharray="${flag ? '0' : '6 5'}"/>`;
@@ -888,6 +904,8 @@ const photos = [
     if (x) g += `<rect x="58" y="0" width="18" height="${H}" fill="#2b3036"/><rect x="58" y="${top + 2 * lh}" width="18" height="${lh}" fill="#b60606" opacity=".85"/>`;
     if (rp) g += `<path d="M20 ${by} L60 ${by} L90 ${H}" stroke="#2b3036" stroke-width="10" fill="none"/><path d="M48 ${by + 2} L60 ${by + 2} L84 ${H}" stroke="#b60606" stroke-width="6" fill="none"/>`;
     if (mob) g += `<rect x="58" y="${top + 2 * lh + 2}" width="16" height="${lh - 4}" rx="2" fill="#f5b800"/><rect x="34" y="${top + 2 * lh + 2}" width="16" height="${lh - 4}" rx="2" fill="#fff"/><path d="M38 ${top + 2 * lh + lh / 2} h8 l-3 -3 m3 3 l-3 3" stroke="#b60606" stroke-width="1.6" fill="none"/>`;
+    if (shf) g += `<path d="M30 ${top + 3 * lh} L46 ${top + 2 * lh} L${W - 8} ${top + 2 * lh} L${W - 8} ${top + 3 * lh} Z" fill="#b60606" opacity=".85"/><path d="M6 ${top + 2.5 * lh} C26 ${top + 2.5 * lh} 26 ${top + 1.5 * lh} 46 ${top + 1.5 * lh} L${W - 14} ${top + 1.5 * lh}" stroke="#f5b800" stroke-width="2.4" fill="none"/><path d="M${W - 18} ${top + 1.5 * lh - 4} l6 4 -6 4" stroke="#f5b800" stroke-width="2.4" fill="none"/>`;
+    if (det) g += `<path d="M8 ${top + 1.5 * lh} H26 V${top - 1} H${W - 6}" stroke="#f5b800" stroke-width="2.4" fill="none" transform="translate(0 0)"/><path d="M${W - 11} ${top - 5} l6 4 -6 4" stroke="#f5b800" stroke-width="2.4" fill="none"/>`;
     if (type === 'unsure') g += `<text x="${W / 2}" y="${top + lanes * lh / 2 + 6}" text-anchor="middle" font-size="20" font-weight="800" fill="#f5b800">?</text>`;
     return `<span class="qs-mini"><svg viewBox="0 0 ${W} ${H}" aria-hidden="true">${g}</svg></span>`;
   }
@@ -915,14 +933,16 @@ const photos = [
         { id: 'zip', label: 'ZIP code', type: 'zip', req: true, area: ['NJ', 'NY', 'PA', 'CT', 'DE'], areaMsg: 'Our lane closure crews work in NJ, NY, PA, CT and DE. Send it anyway and we’ll let you know.', showIf: { scope: '*' } },
         { id: 'speed', label: 'Posted speed limit (mph)', type: 'chips', req: true, opts: ['25', '30', '35', '40', '45', '50', '55', '60', '65', '70', 'Not sure'], showIf: { scope: '*' } },
         { id: 'travelLanes', label: 'Travel lanes in the direction of work', type: 'chips', opts: ['1 lane', '2 lanes', '3 lanes', '4+ lanes', 'Not sure'], showIf: { scope: '*' } },
+        { id: 'lanesDir', label: 'Lane(s) and direction of work', type: 'text', ph: 'e.g. Right two lanes, northbound', showIf: { scope: '*' } },
         { id: 'layout', label: 'Road layout', type: 'chips', opts: ['Divided highway', 'Two-way, undivided', 'One-way street', 'Not sure'], showIf: { scope: '*' } }
       ] },
       { name: 'The closure', k: 'Closure and schedule', title: 'What does the closure look like?', lead: 'Pick what the work needs. Not sure? Choose “Not sure” and describe the job below.', fields: [
-        { id: 'closure', label: 'Type of closure', type: 'pics', req: true, n: 4, cls: 'is-mini', opts: LC_WORK.map(([k, v, s]) => ({ v, s, art: lcMini(k) })) },
+        { id: 'closure', label: 'Type of traffic control work', type: 'pics', multi: true, req: true, hint: 'Pick everything that applies.', n: 4, cls: 'is-mini', opts: LC_WORK.map(([k, v, s]) => ({ v, s, art: lcMini(k) })) },
         { id: 'workArea', label: 'Length of the work area', type: 'chips', opts: ['Under 250 ft', '250 to 500 ft', '500 to 1,000 ft', 'Over 1,000 ft', 'Not sure'] },
         { id: 'duration', label: 'How long will the closure stay up?', type: 'pics', req: true, n: 4, n: 4, cls: 'is-clock', opts: [
           { v: 'One shift', s: 'Up to 12 hours, same day', art: lcClock(.45) }, { v: 'Overnight to 3 days', s: 'Left up between shifts', art: lcClock(.75) }, { v: 'More than 3 days', s: 'Long-term setup', art: lcClock(1) }, { v: 'Not sure', t: 'Not sure yet', s: 'We\u2019ll work it out with you', art: '<span class="qs-logo"><img src="/roads/unsure.svg" alt=""></span>' }] },
         { id: 'shift', label: 'Work hours', type: 'seg', opts: [['Day work', ICON.sun], ['Night work', ICON.moon], ['24-hour', ICON.clock], ['Not sure', ICON.q]] },
+        { id: 'workHours', label: 'Working hours for the job', type: 'text', ph: 'e.g. 9:00 AM to 3:00 PM', w: 'half' },
         { id: 'dateSet', label: 'Do you have dates yet?', type: 'chips', opts: ['Yes', 'Not sure yet'], def: 'Yes' },
         { id: 'startDate', label: 'Start date', type: 'date', req: true, w: 'third', pair: 1, hideIf: { dateSet: 'Not sure yet' } },
         { id: 'endDate', label: 'End date', type: 'date', w: 'third', pair: 1, hideIf: { dateSet: 'Not sure yet' } },
@@ -931,9 +951,15 @@ const photos = [
           { v: 'TMA crash truck', img: IMG.tma, tint: T.red }, { v: 'Arrow board', img: IMG.arrow, tint: T.yellow }, { v: 'Message board (VMS)', img: IMG.vms, tint: T.orange }, { v: 'Cones or drums', img: IMG.cones, tint: T.orange },
           { v: 'Barricades', img: IMG.barricades, tint: T.blue }, { v: 'Signs', img: IMG.signs, tint: T.red }, { v: 'Lights', img: IMG.tower, tint: T.yellow }, { v: 'Not sure', icon: ICON.q, tint: T.grey }] },
         { id: 'permit', label: 'Permit status', type: 'chips', opts: ['Have it', 'Applied', 'Not yet', 'Not sure'] },
+        { id: 'permitHours', label: 'Hours included in the work permit', type: 'text', ph: 'e.g. 9 AM to 3 PM, weekdays only', hideIf: { permit: 'Not yet' } },
+        { id: 'maintenance', label: 'Is continuous on-site maintenance required?', type: 'chips', hint: 'Someone from our crew staying with the setup while it is up.', opts: ['Yes', 'No', 'Other', 'Not sure'] },
+        { id: 'maintenanceOther', label: 'Please explain', type: 'text', req: true, showIf: { maintenance: 'Other' } },
         { id: 'police', label: 'Police detail', type: 'chips', opts: ['Already arranged', 'Need guidance', 'Not required', 'Not sure'] },
-        { id: 'tcp', label: 'Need a traffic control plan drawing for the permit?', type: 'chips', opts: ['Yes, prepare one', 'No, we have one', 'Not sure'] },
-        { id: 'work', label: 'Describe the work', type: 'textarea', req: true, ph: 'e.g. Crane pick over the right lane for rooftop HVAC units. Lane and sidewalk need to close.' }
+        { id: 'plansAvail', label: 'Are traffic control plans or drawings available?', type: 'chips', opts: ['Yes', 'No', 'Will follow', 'Not sure'] },
+        { id: 'tcp', label: 'Need us to prepare a traffic control plan drawing?', type: 'chips', opts: ['Yes, prepare one', 'No', 'Not sure'], hideIf: { plansAvail: 'Yes' } },
+        { id: 'docs', label: 'Documents you can provide', type: 'multi', opts: ['Traffic Control Plan', 'Permit', 'Project / Contract Plans', 'Other'] },
+        { id: 'files', label: 'Attach plans, permits or drawings', type: 'files', hint: 'PDF, images, Word, Excel or CAD files. Up to 5 files, 4 MB each. Bigger files? Email them after you send this.' },
+        { id: 'work', label: 'Describe the work, site conditions and any special instructions', type: 'textarea', req: true, ph: 'e.g. Crane pick over the right lane for rooftop HVAC units. Lane and sidewalk need to close. Gate code 1234.' }
       ] }
     ],
     rental: [
@@ -1090,6 +1116,8 @@ const photos = [
 
     /* ---------------- field html ---------------- */
     const lbl = (f, forId) => f.label ? `<${forId ? `label for="${forId}"` : 'span'} class="qs-lbl" id="${ns}-${f.id}-l">${esc(labelOf(f))}${f.req ? '' : '<em>Optional</em>'}</${forId ? 'label' : 'span'}>` : '';
+    const kb = (n) => n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
+    const fileRow = (x, n) => `<li${x.err ? ' class="is-err"' : x.busy ? ' class="is-busy"' : ''}><span class="qs-files__n">${esc(x.name)}</span><small>${x.err ? esc(x.err) : x.busy ? 'Uploading…' : kb(x.size)}</small>${x.busy ? '' : `<button type="button" data-qs-filerm="${n}" aria-label="Remove ${esc(x.name)}">&times;</button>`}</li>`;
     function field(f, scope, i) {
       const v = state[scope][f.id];
       const id = `${ns}-${f.id}`;
@@ -1117,6 +1145,10 @@ const photos = [
           return wrap(`<div class="qs-pu"><p class="qs-pu__k">${PIN}Customer Pick Up</p>${f.places.map(([k, a]) => `<a class="qs-pu__row" href="${mapsUrl(a)}" target="_blank" rel="noopener"><span><small>${esc(k)}</small><b>${esc(a)}</b></span><i>Map</i></a>`).join('')}<p class="qs-pu__n">We\u2019ll confirm when your order is ready before you come.</p></div>`);
         case 'pics':
           return wrap(`<div class="qs-pics ${f.cls || ''}" style="--n:${f.n || 4}" role="${f.multi ? 'group' : 'radiogroup'}" aria-labelledby="${id}-l">${f.opts.map((o) => `<label class="qs-pic"><input type="${f.multi ? 'checkbox' : 'radio'}" name="${name}" value="${esc(o.v)}" data-qs-f="${f.id}"${f.multi ? ' data-qs-multi="1"' : ''}${(f.multi ? (Array.isArray(v) && v.includes(o.v)) : v === o.v) ? ' checked' : ''}><span>${o.art || `<span class="qs-ico">${o.icon}</span>`}<b>${esc(o.t || o.v)}</b>${o.s ? `<small>${esc(o.s)}</small>` : ''}<span class="qs-tick">${ICON.check}</span></span></label>`).join('')}</div>`);
+        case 'files': {
+          const fl = Array.isArray(v) ? v : [];
+          return wrap(`<div class="qs-files" data-qs-files="${f.id}"><label class="qs-files__add"><input type="file" multiple hidden accept=".pdf,.png,.jpg,.jpeg,.webp,.heic,.doc,.docx,.xls,.xlsx,.dwg,.dxf" data-qs-fileinp><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V5M7 10l5-5 5 5M5 19h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Add Files</span></label><ul class="qs-files__list" data-qs-filelist>${fl.map((x, n) => fileRow(x, n)).join('')}</ul></div>`);
+        }
         case 'equip': {
           const vals = Array.isArray(v) ? v : [];
           return wrap(`<div class="qs-eqs" role="group" aria-labelledby="${id}-l">${f.opts.map((o) => `<label class="qs-eq"><input type="checkbox" name="${name}" value="${esc(o.v)}" data-qs-f="${f.id}" data-qs-multi="1"${vals.includes(o.v) ? ' checked' : ''}><span style="--tint:${o.tint}">${o.img ? `<img src="${o.img}" alt="" loading="lazy">` : `<span class="qs-noimg">${o.icon}</span>`}<b>${esc(o.v)}</b><span class="qs-tick">${ICON.check}</span></span></label>`).join('')}</div>`);
@@ -1227,7 +1259,7 @@ const photos = [
         if (j.scope?.length) L.push(['scope:' + j.scope.join('|'), 'Scope', esc(j.scope.join(', '))]);
         const rd = [j.authority, j.speed && !/^not sure/i.test(j.speed) ? `${j.speed} mph` : '', j.travelLanes].filter(Boolean).join(' \u00b7 ');
         if (rd) L.push(['road:' + rd, 'Road', esc(rd)]);
-        if (j.closure) L.push(['closure:' + j.closure, 'Closure', esc(j.closure + (j.duration ? ` \u00b7 ${j.duration}` : ''))]);
+        if (fmtVal(j.closure)) L.push(['closure:' + fmtVal(j.closure), 'Closure', esc(fmtVal(j.closure) + (j.duration ? ` \u00b7 ${j.duration}` : ''))]);
         if (j.equipment?.length) L.push(['eq', 'Equipment', esc(j.equipment.join(', '))]);
       }
       if (state.type === 'rental' || state.type === 'products') {
@@ -1405,14 +1437,24 @@ const photos = [
 
     /* ---------------- review + send ---------------- */
     const fmtVal = (v) => Array.isArray(v) ? v.join(', ') : v;
-    function pairs() {
+    // Lane closure requests are sent in the order of the lane closure team's intake sheet.
+    const LC_SHEET = [
+      ['02 TRAFFIC CONTROL SCOPE', ['scope', 'closure', 'lanesDir', 'travelLanes', 'layout', 'workArea', 'speed', 'shift', 'workHours', 'duration', 'startDate', 'endDate', 'startTime', 'dateSet', 'equipment']],
+      ['03 JOB LOCATION', ['authority', 'location', 'zip']],
+      ['04 PERMIT AND SITE REQUIREMENTS', ['permit', 'permitHours', 'maintenance', 'maintenanceOther', 'police', 'plansAvail', 'tcp', 'docs', 'files']],
+      ['05 ADDITIONAL JOB INFORMATION', ['work']]
+    ];
+    const lcOrder = LC_SHEET.flatMap(([, ids]) => ids);
+    function pairs(withUrls) {
       const job = [];
       flow().forEach((s) => s.fields.forEach((f) => {
         if (!visible(f) || f.type === 'catalog' || f.type === 'days') return;
-        const v = f.type === 'zip' ? zipText() : state.job[f.id];
+        let v = f.type === 'zip' ? zipText() : state.job[f.id];
+        if (f.type === 'files') v = (Array.isArray(v) ? v : []).map((x) => (withUrls ? `${x.name} (${x.url})` : x.name));
         if (f.type === 'info') { if (isPickup()) f.places.forEach(([k, a]) => job.push([`Pick up at (${k})`, a])); return; }
-        if (v && String(fmtVal(v)).trim()) job.push([labelOf(f), f.type === 'date' ? fmtDate(v) : fmtVal(v), f.type === 'textarea' || f.id === 'location' || f.type === 'equip' || f.type === 'multi']);
+        if (v && String(fmtVal(v)).trim()) job.push([labelOf(f), f.type === 'date' ? fmtDate(v) : fmtVal(v), f.type === 'textarea' || f.id === 'location' || f.type === 'equip' || f.type === 'multi' || f.type === 'files', f.id]);
       }));
+      if (state.type === 'lane-closure') { const at = (x) => { const i = lcOrder.indexOf(x[3]); return i < 0 ? 999 : i; }; job.sort((a, b) => at(a) - at(b)); }
       const n = dayCount(state.job.deliverDate, state.job.pickupDate);
       if (state.type === 'rental' && n) job.push(['Rental length', `${n} day${n > 1 ? 's' : ''}`]);
       const about = ABOUT.filter((f) => visible(f) && state.about[f.id] && String(state.about[f.id]).trim()).map((f) => [f.label, state.about[f.id], f.type === 'textarea']);
@@ -1439,8 +1481,14 @@ const photos = [
     }
     function summaryText() {
       const svc = SVC.find((s) => s.id === state.type);
-      const { job, about } = pairs();
+      const { job, about } = pairs(true);
       const items = allItems();
+      if (state.type === 'lane-closure') {
+        const out = [`Quote request: ${svc.b}`, '', '01 CUSTOMER / REQUESTOR', ...about.map(([k, v]) => `${k}: ${v}`)];
+        LC_SHEET.forEach(([title, ids]) => { const rows = job.filter((x) => ids.includes(x[3])); if (rows.length) out.push('', title, ...rows.map(([k, v]) => `${k}: ${v}`)); });
+        const rest = job.filter((x) => !lcOrder.includes(x[3])); if (rest.length) out.push('', 'OTHER', ...rest.map(([k, v]) => `${k}: ${v}`));
+        return out.join('\n');
+      }
       const rush = state.job.timing === 'Rush/Emergency' ? [`[RUSH/EMERGENCY ${isPickup() ? 'PICK UP' : 'DELIVERY'}: ${state.job.rushSoon || 'timing not given'}]`, ''] : [];
       return [`Quote request: ${svc.b}`, '', ...rush, ...(items.length ? ['ITEMS', ...items.map((x) => `${x.qty} x ${x.desc}${x.buy ? ' [ALSO QUOTE PURCHASE PRICE]' : ''}`), ''] : []), 'THE JOB', ...job.map(([k, v]) => `${k}: ${v}`), '', 'CONTACT', ...about.map(([k, v]) => `${k}: ${v}`)].join('\n');
     }
@@ -1451,9 +1499,9 @@ const photos = [
       const { sel, ...rest } = state.job;
       // One reference per request: shown to the customer, and used by the Operations Portal to ignore a repeat send.
       const ref = (state.ref ||= 'TSS-' + Date.now().toString(36).slice(-6).toUpperCase() + Math.random().toString(36).slice(2, 4).toUpperCase());
-      const rv = pairs();
+      const rv = pairs(true);
       const review = { job: rv.job.map(([k, v]) => [k, String(v)]), about: rv.about.map(([k, v]) => [k, String(v)]) };
-      const payload = { type: state.type, ref, answers: { job: { ...rest, items }, about: state.about }, review, summary: summaryText(), rush: state.job.timing === 'Rush/Emergency', quoteList: window.TSSQuote?.items?.() || [], page: location.pathname, submittedAt: new Date().toISOString() };
+      const payload = { type: state.type, ref, files: (state.job.files || []).map(({ name, url, size }) => ({ name, url, size })), answers: { job: { ...rest, items }, about: state.about }, review, summary: summaryText(), rush: state.job.timing === 'Rush/Emergency', quoteList: window.TSSQuote?.items?.() || [], page: location.pathname, submittedAt: new Date().toISOString() };
       const send = (url) => fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) }).then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); });
       try {
         // Lane closure requests also go to the Operations Portal's Quote Requests page, through this site's own
@@ -1498,7 +1546,7 @@ const photos = [
       body.querySelectorAll('[data-qs-f]').forEach((el) => {
         el.addEventListener(el.matches('[type=radio], [type=checkbox], [type=date], [type=time]') ? 'change' : 'input', () => {
           const id = el.dataset.qsF;
-          if (el.dataset.qsMulti) { const set = new Set(state[scope][id] || []); el.checked ? set.add(el.value) : set.delete(el.value); state[scope][id] = [...set]; }
+          if (el.dataset.qsMulti) { const set = new Set(Array.isArray(state[scope][id]) ? state[scope][id] : []); el.checked ? set.add(el.value) : set.delete(el.value); state[scope][id] = [...set]; }
           else state[scope][id] = el.value;
           save(); clearErr(id);
           sync(id);
@@ -1506,6 +1554,30 @@ const photos = [
         });
       });
       wireShop();
+      // File attachments: each file uploads as soon as it is picked; only the link is kept with the request.
+      body.querySelectorAll('[data-qs-files]').forEach((box) => {
+        const id = box.dataset.qsFiles, list = box.querySelector('[data-qs-filelist]'), inp = box.querySelector('[data-qs-fileinp]');
+        const pending = [];
+        const draw = () => { const ok = state.job[id] || []; list.innerHTML = [...ok, ...pending].map((x, n) => fileRow(x, n)).join(''); list.querySelectorAll('[data-qs-filerm]').forEach((b) => (b.onclick = () => { const n = +b.dataset.qsFilerm; if (n < ok.length) { ok.splice(n, 1); state.job[id] = ok; save(); } else pending.splice(n - ok.length, 1); draw(); })); };
+        draw();
+        inp.addEventListener('change', async () => {
+          const picked = [...inp.files]; inp.value = '';
+          for (const file of picked) {
+            const cur = state.job[id] || (state.job[id] = []);
+            if (cur.length + pending.filter((x) => x.busy).length >= 5) { pending.push({ name: file.name, size: file.size, err: 'Limit is 5 files' }); draw(); continue; }
+            if (file.size > 4 * 1048576) { pending.push({ name: file.name, size: file.size, err: 'Over 4 MB. Email this one instead' }); draw(); continue; }
+            const row = { name: file.name, size: file.size, busy: true }; pending.push(row); draw();
+            try {
+              const r = await fetch('/api/quote-upload', { method: 'POST', headers: { 'Content-Type': 'application/octet-stream', 'x-file-name': encodeURIComponent(file.name) }, body: file });
+              const d = await r.json().catch(() => ({}));
+              if (!r.ok || !d.url) throw new Error(d.error || 'Upload failed');
+              pending.splice(pending.indexOf(row), 1);
+              (state.job[id] ||= []).push({ name: d.name || file.name, size: file.size, url: location.origin + d.url }); save();
+            } catch (e) { row.busy = false; row.err = (e && e.message) || 'Upload failed. Try again'; }
+            draw();
+          }
+        });
+      });
       // ZIP lookup
       body.querySelectorAll('[data-qs-zip]').forEach((inp) => {
         const fld = inp.closest('[data-qs-field]'), f = flow().flatMap((x) => x.fields).find((x) => x.id === fld.dataset.qsField);
