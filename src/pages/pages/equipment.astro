@@ -75,7 +75,7 @@ import Showroom from '../../components/Showroom.astro';
       <p class="eqh__sub">Rented by the day or the job across NJ, NY, PA and CT.</p>
       <p class="eqh__lede">VMS boards, arrow boards and light towers, rented by the day or the job across NJ, NY, PA and CT.</p>
       <div class="eqh__ways">
-        <a href="/collections/equipment-rentals" class="eway eway--solid">
+        <a href="#lineup" class="eway eway--solid">
           <span class="eway__ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 7h11v9h-11z M13.5 10h4l3 3.5V16h-7z M6.5 19a1.7 1.7 0 1 0 0-.01 M16.5 19a1.7 1.7 0 1 0 0-.01" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg></span>
           <span class="eway__t"><b>See Our Equipment Options</b><small>Browse everything we rent</small></span>
           <Fragment set:html={ARROW.replace('<svg', '<svg class="eway__go"')} />
@@ -919,4 +919,5 @@ import Showroom from '../../components/Showroom.astro';
   }
 
   @media (max-width: 640px) and (max-height: 620px) { section.eqh .eqv { display: none; } }
+
 </style>
