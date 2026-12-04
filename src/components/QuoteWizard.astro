@@ -933,7 +933,7 @@ const photos = [
         { id: 'zip', label: 'ZIP code', type: 'zip', req: true, area: ['NJ', 'NY', 'PA', 'CT', 'DE'], areaMsg: 'Our lane closure crews work in NJ, NY, PA, CT and DE. Send it anyway and we’ll let you know.', showIf: { scope: '*' } },
         { id: 'speed', label: 'Posted speed limit (mph)', type: 'chips', req: true, opts: ['25', '30', '35', '40', '45', '50', '55', '60', '65', '70', 'Not sure'], showIf: { scope: '*' } },
         { id: 'travelLanes', label: 'Travel lanes in the direction of work', type: 'chips', opts: ['1 lane', '2 lanes', '3 lanes', '4+ lanes', 'Not sure'], showIf: { scope: '*' } },
-        { id: 'lanesDir', label: 'Lane(s) and direction of work', type: 'text', ph: 'e.g. Right two lanes, northbound', showIf: { scope: '*' } },
+        { id: 'lanesDir', label: 'Description of lanes and direction', type: 'text', ph: 'e.g. Right two lanes, northbound', showIf: { scope: '*' } },
         { id: 'layout', label: 'Road layout', type: 'chips', opts: ['Divided highway', 'Two-way, undivided', 'One-way street', 'Not sure'], showIf: { scope: '*' } }
       ] },
       { name: 'The closure', k: 'Closure and schedule', title: 'What does the closure look like?', lead: 'Pick what the work needs. Not sure? Choose “Not sure” and describe the job below.', fields: [
