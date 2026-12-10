@@ -309,4 +309,52 @@ const agencies = [
   @media (max-width: 640px) and (max-height: 600px) {
     .lpf { display: none; }
   }
+
+  /* ---- laptops and landscape tablets: the whole header, proof bar included, lands in the first screen ---- */
+  @media (min-width: 641px) {
+    .lch { display: flex; flex-direction: column; min-height: calc(100svh - var(--lch-top, 146px)); }
+    .lch__in { flex: 1; width: 100%; box-sizing: border-box; }
+    .lch__proof { width: 100%; box-sizing: border-box; }
+  }
+  @media (min-width: 641px) and (max-height: 860px) {
+    .lch__in { min-height: 0 !important; padding-block: 24px 18px; }
+  }
+  @media (min-width: 641px) and (max-width: 1100px) and (max-height: 860px) {
+    .lpf { grid-template-columns: auto 1px minmax(0, 1fr); gap: 18px; padding: 12px 18px; }
+    .lpf__div { height: auto; background: linear-gradient(180deg, transparent, rgba(255, 255, 255, .22), transparent); }
+    .lpf__logos { gap: 8px; }
+    .lpf__logos li { min-width: 0; }
+    .lpf__logos small { display: none; }
+    .lpf__chip { width: 40px; }
+    .lpf__k b { display: none; }
+  }
+  @media (min-width: 641px) and (max-height: 760px) {
+    .lch__in { padding-block: 20px 14px; }
+    .lch__k { margin-bottom: 8px; font-size: .86rem; }
+    .lch h1 { font-size: clamp(2.1rem, 3.7vw, 3.4rem); margin-bottom: 12px; }
+    .lch__lede { font-size: 1.04rem; margin-bottom: 16px; }
+    .lch__call { margin-top: 10px; font-size: .92rem; }
+    .lch__proof { padding-bottom: 14px; }
+    .lpf { padding-block: 10px; }
+    .lpf__grp { gap: 7px; }
+    .lpf__chip { width: 42px; }
+    .lpf__logos li { gap: 4px; }
+  }
+  @media (min-width: 641px) and (max-height: 670px) {
+    .lch__in { padding-block: 16px 10px; }
+    .lch h1 { font-size: clamp(1.9rem, 3.2vw, 2.9rem); margin-bottom: 8px; }
+    .lch__lede { font-size: .98rem; margin-bottom: 12px; }
+    .lch__ways .lway { min-height: 0; padding-block: 9px; }
+    .lch__call { margin-top: 8px; }
+    .lch__proof { padding-bottom: 10px; }
+    .lpf { padding-block: 8px; }
+    .lpf__chip { width: 36px; }
+    .lpf__logos small { font-size: .6rem; }
+  }
+  @media (min-width: 641px) and (max-height: 610px) {
+    .lch__k { display: none; }
+    .lch h1 { font-size: clamp(1.8rem, 2.9vw, 2.6rem); }
+    .lpf__logos small { display: none; }
+    .lpf__chip { width: 38px; }
+  }
 </style>
