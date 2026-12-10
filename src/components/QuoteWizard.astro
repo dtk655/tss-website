@@ -783,6 +783,26 @@ const photos = [
   .qs-files__list li.is-err small { color: var(--red); white-space: normal; text-align: right; }
   .qs-files__list li.is-busy { opacity: .7; }
   .qs-files__list button { width: 28px; height: 28px; border: 0; border-radius: 50%; background: var(--haze, #f4f5f6); font-size: 1.1rem; line-height: 1; cursor: pointer; color: var(--ink); }
+
+  /* ---- desktop start screen: all four choices land in the first screen. A script sets the photo height to the room
+     available; on short screens it first trims the intro text, then turns the cards sideways. ---- */
+  @media (min-width: 981px) {
+    .qs-svc[data-fit] .qs-svc__art { aspect-ratio: auto; height: var(--svc-art, 180px); }
+    .qs-svc[data-fit] .qs-svc__txt { padding: 12px 48px 14px 16px; }
+    .qs[data-tight][data-step="0"] .rq__trust, .qs[data-tight][data-step="0"] .rq__k { display: none; }
+    .qs[data-tight][data-step="0"] .rq__head { margin-bottom: 8px; padding-bottom: 8px; }
+    .qs[data-tight][data-step="0"] .qs-step { gap: 14px; }
+    .qs[data-tight][data-step="0"] .qs-head .qs-k, .qs[data-tight][data-step="0"] .qs-head > p:not(.qs-k) { display: none; }
+    .qs[data-tight][data-step="0"] .qs-head h2 { font-size: clamp(1.5rem, 2.3vw, 2rem); }
+    .qs-svc[data-fit="row"] .qs-svc__card { grid-template-columns: 124px minmax(0, 1fr); grid-template-rows: none; }
+    .qs-svc[data-fit="row"] .qs-svc__art { height: auto; min-height: var(--svc-row, 88px); }
+    .qs-svc[data-fit="row"] .qs-svc__txt { align-content: center; padding: 10px 46px 10px 14px; }
+    .qs-svc[data-fit="row"] .qs-svc__txt b { font-size: 1.04rem; }
+    .qs-svc[data-fit="row"] .qs-svc__txt small { font-size: .84rem; line-height: 1.3; }
+    .qs-svc[data-fit] { gap: 12px; }
+    .qs-svc[data-brief] .qs-svc__txt small { display: none; }
+    .qs-svc[data-brief] .qs-svc__txt { padding: 10px 44px 12px 14px; }
+  }
 </style>
 
 <script>
@@ -1042,6 +1062,32 @@ const photos = [
   document.querySelectorAll('[data-qw]').forEach((root) => {
     const ns = 'qs' + uid++;
     const body = root.querySelector('[data-qw-body]');
+    // Desktop start screen: size the four service cards so both rows land in the first screen.
+    function fitSvc() {
+      const grid = body.querySelector('.qs-svc');
+      if (!grid) { root.removeAttribute('data-tight'); return; }
+      grid.removeAttribute('data-fit'); grid.removeAttribute('data-brief'); grid.style.removeProperty('--svc-art'); grid.style.removeProperty('--svc-row'); root.removeAttribute('data-tight');
+      if (!matchMedia('(min-width: 981px)').matches || scrollY > 4) return;
+      const GAP = 12, FOOT = 18;
+      const room = () => innerHeight - FOOT - grid.getBoundingClientRect().top;
+      const txt = () => Math.max(...[...grid.querySelectorAll('.qs-svc__txt')].map((t) => t.offsetHeight));
+      grid.dataset.fit = 'col';
+      const art = () => Math.floor((room() - GAP) / 2 - txt() - 3);
+      const natural = Math.round(grid.querySelector('label').offsetWidth / 2);
+      let a = art();
+      if (a >= natural) { grid.removeAttribute('data-fit'); return; }
+      if (a < 96) { root.dataset.tight = ''; a = art(); }
+      if (a >= 84) { grid.style.setProperty('--svc-art', Math.min(a, natural) + 'px'); return; }
+      // narrow cards (small laptops, landscape tablets): keep the photo on top and drop the description line instead
+      if (grid.querySelector('label').offsetWidth < 340) {
+        grid.dataset.brief = ''; a = art();
+        grid.style.setProperty('--svc-art', Math.max(56, Math.min(a, natural)) + 'px'); return;
+      }
+      grid.dataset.fit = 'row';
+      const row = Math.floor((room() - GAP) / 2 - 3);
+      grid.style.setProperty('--svc-row', Math.max(72, Math.min(row, 150)) + 'px');
+    }
+    addEventListener('resize', fitSvc); addEventListener('load', fitSvc); document.fonts?.ready.then(fitSvc);
     const stepsEl = root.querySelector('[data-qs-steps]');
     const linesEl = root.querySelector('[data-qs-lines]');
     const PHONE = root.dataset.phone, TEL = root.dataset.tel, EMAIL = root.dataset.email, HOOK = root.dataset.webhook;
@@ -1395,6 +1441,7 @@ const photos = [
       body.innerHTML = `<div class="qs-step${dir}">${head('Get Started', 'What Can We Quote For You?', 'Pick the closest fit. You can change it any time.')}
         <div class="qs-svc" role="radiogroup" aria-label="Service">${SVC.map((s, i) => `<label class="qs-in" style="--i:${i + 1}"><input type="radio" name="${ns}-svc" value="${s.id}"${state.touched && state.type === s.id ? ' checked' : ''}><span class="qs-svc__card"><span class="qs-svc__art${s.photo ? ' is-photo' : ''}" style="--tint:${s.tint || '#ececea'}"><img class="is-photo${s.fit ? ' is-contain' : ''}" src="${s.photo}" alt="" style="object-position:${s.pos || '50% 50%'}" loading="lazy"></span><span class="qs-svc__txt"><b>${esc(s.b)}</b><small>${esc(s.s)}</small></span><span class="qs-tick">${ICON.check}</span></span></label>`).join('')}</div>
         ${navHtml('Continue', false)}</div>`;
+      fitSvc();
       body.querySelectorAll(`[name="${ns}-svc"]`).forEach((r) => r.addEventListener('change', () => {
         state.type = r.value; state.touched = true; save(); renderTicket();
         setTimeout(() => go(1), 380);
