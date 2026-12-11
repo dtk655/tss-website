@@ -31,6 +31,7 @@ const list = images.length ? images : [{ url: '', altText: title }];
           {im.video && <span class="gal__play" aria-hidden="true"></span>}<img data-fit={im.photo ? undefined : '0.8'} class={im.photo ? 'is-photo' : undefined} src={im.photo ? im.url : img(im.url, 160)} alt="" loading="lazy" />
         </button>
       ))}
+      <button type="button" class="gal__more" data-more hidden aria-label="See all images"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg><b data-more-n></b></button>
     </div>
   )}
   <dialog class="lb" data-lb aria-label="Zoomed image">
@@ -115,6 +116,31 @@ const list = images.length ? images : [{ url: '', altText: title }];
     const load = () => { lbimg.src = sized(slides[idx].dataset.src, 2400); lbimg.alt = slides[idx].querySelector('img')?.alt || ''; s = 1; tx = ty = 0; apply(); };
     function openLb() { load(); lb.showModal(); }
     root.querySelector('[data-zoom]').addEventListener('click', openLb);
+
+    // Thumbnails never run past the main image: show as many as fit, and make the last slot a "+N" tile
+    // that opens the full-screen viewer to click through the rest.
+    const rail = root.querySelector('.gal__thumbs'), more = root.querySelector('[data-more]'), stage = root.querySelector('.gal__stage');
+    let shown = thumbs.length;
+    const trim = () => {
+      if (!rail || !more) return;
+      thumbs.forEach((t) => (t.hidden = false)); more.hidden = true; rail.style.maxHeight = '';
+      const col = getComputedStyle(rail).flexDirection === 'column';
+      const gap = parseFloat(getComputedStyle(rail).rowGap) || 8;
+      const size = col ? thumbs[0].offsetHeight : thumbs[0].offsetWidth;
+      const room = col ? stage.offsetHeight : rail.clientWidth;
+      const fit = Math.max(2, Math.floor((room + gap) / (size + gap)));
+      if (col) rail.style.maxHeight = stage.offsetHeight + 'px';
+      shown = thumbs.length;
+      if (thumbs.length > fit) {
+        shown = fit - 1;
+        thumbs.forEach((t, k) => (t.hidden = k >= shown));
+        more.hidden = false; more.querySelector('[data-more-n]').textContent = String(thumbs.length - shown);
+      }
+      more.classList.toggle('is-on', idx >= shown);
+    };
+    more?.addEventListener('click', () => { if (idx < shown) go(shown, false); openLb(); });
+    track.addEventListener('scroll', () => more?.classList.toggle('is-on', idx >= shown), { passive: true });
+    if (rail) { trim(); addEventListener('resize', trim); addEventListener('load', trim); if ('ResizeObserver' in window) new ResizeObserver(trim).observe(stage); }
     root.querySelector('[data-lbclose]').addEventListener('click', () => lb.close());
     root.querySelector('[data-lbin]').addEventListener('click', () => { s *= 1.5; clamp(); });
     root.querySelector('[data-lbout]').addEventListener('click', () => { s /= 1.5; clamp(); });
@@ -175,6 +201,14 @@ const list = images.length ? images : [{ url: '', altText: title }];
   .gal__thumb { overflow: hidden; }
   .gal__thumb img { width: 100%; height: 100%; object-fit: contain; transform: var(--ft, none); }
   .gal__thumb[aria-selected=true] { border-color: var(--red); }
+  .gal__thumb[hidden], .gal__more[hidden] { display: none !important; }
+  .gal__thumbs { overflow: hidden; }
+  .gal__more { flex: 0 0 72px; width: 72px; height: 72px; display: grid; place-content: center; justify-items: center; gap: 1px; border: 1.5px solid var(--line); border-radius: var(--r-s); background: var(--haze, #f4f5f6); color: var(--steel); cursor: pointer; font-size: .78rem; transition: border-color .12s, color .12s, background .12s; }
+  .gal__more svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+  .gal__more b { font-variation-settings: 'wght' 640; line-height: 1; }
+  .gal__more b::before { content: '+'; }
+  .gal__more:hover { border-color: var(--line-dark); color: var(--ink); background: #fff; }
+  .gal__more.is-on { border-color: var(--red); color: var(--red); }
   .lb { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: rgba(20,22,25,.96); color: #fff; }
   .lb::backdrop { background: rgba(20,22,25,.9); }
   .lb[open] { display: grid; grid-template-rows: 1fr auto auto; }
