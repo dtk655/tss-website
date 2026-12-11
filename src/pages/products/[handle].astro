@@ -9,6 +9,7 @@ import CustomBuilder from '../../components/CustomBuilder.astro';
 import UnitPage from '../../components/UnitPage.astro';
 import { parseDescription, deriveSpecs, deriveBadges, deriveIncluded, USES, accessoriesFor } from '../../lib/productInfo.js';
 import { PHONE, PHONE_TEL, EMAIL } from '../../lib/config.js';
+import { COPY } from '../../lib/productCopy.js';
 import { loadCatalog, money, img } from '../../lib/shopify.js';
 import { CATEGORY_META } from '../../lib/categories.js';
 
@@ -51,7 +52,8 @@ const primary = ['cones', 'water-filled-barriers', 'barricades', 'traffic-drums'
 const skipRel = new Set();
 const related = primary ? colByHandle.get(primary)?.products.filter((x) => x.handle !== handle && !skipRel.has(x.handle)).slice(0, 4) || [] : [];
 const crumbCol = primary ? colByHandle.get(primary) : null;
-const desc = (p.seo?.description || p.description || '').slice(0, 155);
+const copy = COPY[handle]; // site-written description and specs; replaces what is parsed from Shopify
+const desc = (p.seo?.description || copy?.l || p.description || '').slice(0, 155);
 const firstImg = p.featuredImage?.url;
 const sellable = p.isRental && p.collections.includes('equipment-rentals') && !p.collections.includes('truck-rentals');
 // Theme bits: category tint, short intro line, at-a-glance specs drawn from real product data.
@@ -60,7 +62,7 @@ const tint = meta?.tint || '#ebebe8';
 const ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const plain = (p.description || '').replace(/\s+/g, ' ').trim();
 const intro = (() => {
-  const src0 = (parseDescription(p.descriptionHtml || p.description).lead[0] || '');
+  const src0 = copy ? copy.l : (parseDescription(p.descriptionHtml || p.description).lead[0] || '');
   if (src0) { const c = src0.slice(0, 230); const e = Math.max(c.lastIndexOf('. '), c.lastIndexOf('! ')); return e > 60 ? c.slice(0, e + 1) : src0.length <= 230 ? src0 : c.replace(/\s+\S*$/, '') + '…'; }
   if (!plain) return '';
   const cut = plain.slice(0, 220);
@@ -92,10 +94,12 @@ const inStock = !p.isRental && variants.some((v) => v.available);
 
 // ---------- structured content from the product's own description ----------
 const info = parseDescription(p.descriptionHtml || p.description);
+if (copy) Object.assign(info, { lead: [copy.l], features: copy.f.map(([label, text]) => ({ label, text })), kicker: '', tagline: [], uses: [], specLines: [], text: [copy.l, ...copy.f.map((x) => x[1])].join(' ') });
 const pickupOnly = info.pickupOnly && !p.isRental;
-const parsedSpecs = deriveSpecs({ title: p.title, handle, text: info.text, options, specLines: info.specLines });
-const badges = deriveBadges(`${p.title} ${info.text}`);
-const included = deriveIncluded(info.text);
+const parsedSpecs = copy ? copy.s : deriveSpecs({ title: p.title, handle, text: info.text, options, specLines: info.specLines });
+// with site-written copy, badges and the included list are only what the copy states outright
+const badges = copy ? (copy.b || []).map((k) => ({ k })) : deriveBadges(`${p.title} ${info.text}`);
+const included = copy ? (copy.inc || []) : deriveIncluded(info.text);
 const uses = (info.uses.length ? info.uses : USES[primary] || []).slice(0, 6);
 const accessories = accessoriesFor(handle, p.collections).map((h) => byHandle.get(h)).filter((x) => x && x.handle !== handle).slice(0, 4);
 const keySpecs = parsedSpecs.filter(([, v]) => v.length <= 26).slice(0, 4);
@@ -108,7 +112,8 @@ const kicker = info.kicker || (info.tagline[0] && info.tagline[0].length < 60 ? 
 const chipsLine = info.tagline.filter((x) => x !== kicker).slice(0, 3);
 const allSpecs = [
   ...parsedSpecs,
-  ...specs.filter(([k]) => !parsedSpecs.some(([a]) => a.toLowerCase() === k.toLowerCase()))
+  // site-written specs already cover the options, so the raw option rows are dropped
+  ...specs.filter(([k]) => !(copy && options.some((o) => cap(o.name) === k)) && !parsedSpecs.some(([a]) => a.toLowerCase() === k.toLowerCase()))
 ].map(([k, v]) => (k === 'Shipping' && pickupOnly ? ['Fulfillment', 'Customer Pick Up at 601 Hadley Road, South Plainfield, NJ. Call for delivery.'] : [k, v]));
 const wE = parsedSpecs.find(([k]) => k === 'Weight empty')?.[1], wF = parsedSpecs.find(([k]) => k === 'Weight filled')?.[1];
 const faqs = [
