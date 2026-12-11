@@ -404,7 +404,32 @@ const relTitle = crumbCol ? crumbCol.title.toLowerCase() : 'products';
       const color = v.opts.color || v.opts.Color;
       if (viewer && color) viewer.dispatchEvent(new CustomEvent('tss:viewer-colorname', { detail: { name: color } }));
     };
-    root.addEventListener('change', (e) => { if (e.target.closest('[data-option]')) update(); });
+    // Only combinations we actually offer can be chosen. A choice that doesn't go with the current picks is greyed out;
+    // picking it anyway moves the other options to the closest combination that exists, never to one that doesn't.
+    const sets = [...root.querySelectorAll('[data-option]')];
+    const picks = () => Object.fromEntries(sets.map((fs) => [fs.dataset.option, fs.querySelector('input:checked')?.value]));
+    const exists = (o) => variants.some((v) => Object.entries(o).every(([k, val]) => v.opts[k] === val));
+    const markOffered = () => {
+      const cur = picks();
+      sets.forEach((fs) => fs.querySelectorAll('input').forEach((inp) => {
+        const ok = exists({ ...cur, [fs.dataset.option]: inp.value });
+        const pill = inp.closest('.pill');
+        pill.classList.toggle('is-na', !ok);
+        pill.title = ok ? inp.value : `${inp.value}: not offered with the other options picked. Selecting it switches them.`;
+      }));
+    };
+    const snap = (name) => {
+      const cur = picks();
+      if (exists(cur)) return;
+      // keep the option just picked, then as many of the others as possible, earlier options first; in-stock wins ties
+      const order = sets.map((fs) => fs.dataset.option);
+      const score = (v) => order.reduce((n, k, i) => n + (v.opts[k] === cur[k] ? 2 ** (order.length - i) : 0), 0) + (v.available ? 0.5 : 0);
+      const best = variants.filter((v) => v.opts[name] === cur[name]).sort((a, b) => score(b) - score(a))[0];
+      if (!best) return;
+      sets.forEach((fs) => { const inp = [...fs.querySelectorAll('input')].find((i) => i.value === best.opts[fs.dataset.option]); if (inp) inp.checked = true; });
+    };
+    root.addEventListener('change', (e) => { const fs = e.target.closest('[data-option]'); if (fs) { snap(fs.dataset.option); markOffered(); update(); } });
+    markOffered();
     // bulk nudge: from 25 units, offer a quote for the whole order
     const bulk = root.querySelector('[data-bulk]');
     const checkBulk = () => { if (bulk) bulk.hidden = (parseInt(qtyEl.value, 10) || 1) < 25; };
@@ -627,6 +652,8 @@ const relTitle = crumbCol ? crumbCol.title.toLowerCase() : 'products';
   .pill > span i { width: 14px; height: 14px; border-radius: 50%; background: var(--c); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .2); }
   .pill > span:hover { border-color: var(--line-dark); }
   .pill input:checked + span { border-color: var(--red); background: var(--red-tint); color: var(--red); font-variation-settings: 'wght' 680; }
+  .pill.is-na > span { color: var(--steel); background: var(--haze, #f4f5f6); border-style: dashed; text-decoration: line-through; text-decoration-color: rgba(0, 0, 0, .35); }
+  .pill.is-na > span i { opacity: .45; }
   .pill input:focus-visible + span { outline: 2px solid var(--red); outline-offset: 2px; }
 
   .mode { display: inline-flex; justify-self: start; gap: 4px; padding: 4px; border-radius: 999px; background: var(--haze); }
