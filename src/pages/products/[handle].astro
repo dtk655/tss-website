@@ -507,12 +507,16 @@ const relTitle = crumbCol ? crumbCol.title.toLowerCase() : 'products';
       // line the bottom of the column up with the bottom of the photo, sharing the room evenly between the blocks
       const target = Math.min(innerHeight - 14, stage ? stage.getBoundingClientRect().bottom : innerHeight);
       // lightest step that still leaves comfortable room between blocks; otherwise the roomiest one
+      root.style.setProperty('--fit-x1', '0px'); root.style.setProperty('--fit-x2', '0px');
       const room = (n) => { root.dataset.fit = String(n); root.style.setProperty('--fit-gap', MIN + 'px'); return MIN + (target - end.getBoundingClientRect().bottom) / gaps; };
       let best = 1, bestGap = -1e9;
       for (let n = 1; n <= 3; n++) { const g = room(n); if (g > bestGap) { best = n; bestGap = g; } if (g >= 14) break; }
       if (bestGap < MIN) { best = 4; bestGap = room(4); }
       root.dataset.fit = String(best);
       root.style.setProperty('--fit-gap', Math.max(MIN, Math.min(MAX, bestGap)).toFixed(1) + 'px');
+      // room still left once the gaps are at their widest goes around the secondary buttons, so the column still ends level with the photo
+      const left = Math.max(0, Math.min(120, Math.floor(target - end.getBoundingClientRect().bottom)));
+      root.style.setProperty('--fit-x1', Math.round(left * 0.4) + 'px'); root.style.setProperty('--fit-x2', Math.round(left * 0.6) + 'px');
     };
     if (matchMedia('(min-width: 901px)').matches) root.querySelectorAll('.acc details[open]').forEach((d) => (d.open = false));
     fitBuy(); addEventListener('resize', fitBuy); addEventListener('load', fitBuy); document.fonts?.ready.then(fitBuy);
@@ -877,18 +881,19 @@ const relTitle = crumbCol ? crumbCol.title.toLowerCase() : 'products';
     .buy[data-fit] .pill > span { padding: 7px 13px; font-size: .88rem; }
     .buy[data-fit] .pills { gap: 6px; }
     .buy[data-fit] .buy__add { min-height: 48px; }
-    .buy[data-fit] .tool { min-height: 42px; }
-    .buy[data-fit] .tools { gap: 8px; }
+    .buy[data-fit] .tool { min-height: 48px; }
+    .buy[data-fit] .tools { gap: 12px; margin-block: 8px 10px; padding-top: var(--fit-x1, 0px); }
+    .buy[data-fit] .acc { margin-top: var(--fit-x2, 0px); }
 
     .buy:is([data-fit="2"], [data-fit="3"], [data-fit="4"]) .opt { display: grid; grid-template-columns: max-content minmax(0, 1fr); align-items: center; column-gap: 12px; }
     .buy:is([data-fit="2"], [data-fit="3"], [data-fit="4"]) .opt legend { float: left; margin: 0; min-width: 0; }
     .buy:is([data-fit="2"], [data-fit="3"], [data-fit="4"]) .opt legend span { display: none; }
     .buy:is([data-fit="2"], [data-fit="3"], [data-fit="4"]) .opt .pills { grid-column: 2; }
     .buy:is([data-fit="2"], [data-fit="3"], [data-fit="4"]) .buy__lab { display: none; }
-    .buy:is([data-fit="2"], [data-fit="3"], [data-fit="4"]) .tools { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
+    .buy:is([data-fit="2"], [data-fit="3"], [data-fit="4"]) .tools { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 12px; }
     .buy:is([data-fit="2"], [data-fit="3"], [data-fit="4"]) .tools > :last-child:nth-child(odd) { grid-column: auto; }
-    .buy:is([data-fit="2"], [data-fit="3"], [data-fit="4"]) .tool { min-height: 38px; padding: 0 8px; gap: 5px; font-size: .8rem; }
-    .buy:is([data-fit="2"], [data-fit="3"], [data-fit="4"]) .tool svg { width: 15px; height: 15px; }
+    .buy:is([data-fit="2"], [data-fit="3"], [data-fit="4"]) .tool { min-height: 46px; padding: 0 10px; gap: 6px; font-size: .9rem; }
+    .buy:is([data-fit="2"], [data-fit="3"], [data-fit="4"]) .tool svg { width: 17px; height: 17px; }
     .buy:is([data-fit="2"], [data-fit="3"], [data-fit="4"]) .acc summary { padding: 9px 2px; }
 
     .buy:is([data-fit="3"], [data-fit="4"]) .buy__title { font-size: clamp(1.3rem, 1.75vw, 1.6rem); }
@@ -896,6 +901,8 @@ const relTitle = crumbCol ? crumbCol.title.toLowerCase() : 'products';
     .buy:is([data-fit="3"], [data-fit="4"]) .buy__price { padding-bottom: 9px; }
     .buy:is([data-fit="3"], [data-fit="4"]) .pill > span { padding: 5px 11px; font-size: .84rem; }
     .buy:is([data-fit="3"], [data-fit="4"]) .buy__add { min-height: 44px; }
+    .buy:is([data-fit="3"], [data-fit="4"]) .tool { min-height: 42px; font-size: .86rem; }
+    .buy:is([data-fit="3"], [data-fit="4"]) .tools { margin-block: 5px 6px; }
     .buy:is([data-fit="3"], [data-fit="4"]) .acc summary { padding: 7px 2px; font-size: .9rem; }
     .buy:is([data-fit="3"], [data-fit="4"]) .trust li { padding: 5px 12px 5px 8px; font-size: .78rem; }
 
@@ -908,7 +915,8 @@ const relTitle = crumbCol ? crumbCol.title.toLowerCase() : 'products';
     .buy[data-fit="4"] .buy__status { display: none; }
     .buy[data-fit="4"] .buy__title { margin-top: 0; }
     .buy[data-fit="4"] .buy__pick { font-size: .86rem; }
-    .buy[data-fit="4"] .tool { min-height: 34px; }
+    .buy[data-fit="4"] .tool { min-height: 36px; font-size: .84rem; }
+    .buy[data-fit="4"] .tools { gap: 8px; margin-block: 0; }
     .buy[data-fit="4"] .buy__add { min-height: 40px; }
   }
 </style>
