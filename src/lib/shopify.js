@@ -64,7 +64,16 @@ function normalizeProduct(p) {
   const isRental = max === 0 || (p.tags || []).some((t) => t.toLowerCase() === 'rental');
   return {
     ...p,
-    images: p.images.nodes,
+    // Product photos, plus any variant photo beyond the first ten (so every colour has its picture in the gallery).
+    images: (() => {
+      const list = [...p.images.nodes];
+      const have = new Set(list.map((i) => i.url.split('?')[0]));
+      for (const v of p.variants.nodes) {
+        const im = v.image;
+        if (im?.url && !have.has(im.url.split('?')[0])) { have.add(im.url.split('?')[0]); list.push(im); }
+      }
+      return list;
+    })(),
     variants: p.variants.nodes,
     collections: p.collections.nodes.map((c) => c.handle),
     minPrice: min,
