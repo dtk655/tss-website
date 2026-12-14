@@ -168,7 +168,7 @@ const USE_IC = ['M12 3l9 16H3z M12 10v4 M12 17v.01', 'M4 17l5-5 4 4 7-8', 'M12 2
     <section class="us vm" id="product">
       <div class="wrap">
         <article class="vm__card vm__card--wide">
-          <div class="vm__img"><img src={cut || shopImgs[0]?.src} alt={`${ms.maker} ${ms.model}`} loading="lazy" decoding="async" /><span class="vm__model">{ms.maker} W|ECO</span></div>
+          <div class="vm__img"><img src={cut || shopImgs[0]?.src} alt={`${ms.maker} ${ms.model}`} loading="lazy" decoding="async" /><span class="vm__model">{ms.maker} {ms.tag || 'W|ECO'}</span></div>
           <div class="vm__body pc">
             <p class="vm__sub">{ms.maker}</p>
             <h3>{ms.model}</h3>

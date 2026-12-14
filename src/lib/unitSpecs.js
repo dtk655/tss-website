@@ -78,4 +78,44 @@ export const UNIT_SPECS = {
     ]
   }
 };
+// Scorpion II Towable Attenuator. Sources: FHWA eligibility letter CC-138 and TrafFix Devices dealer literature.
+UNIT_SPECS['scorpion-trailer-with-arrow-board'] = {
+  maker: 'TrafFix Devices',
+  model: 'Scorpion II Towable Attenuator',
+  tag: 'Scorpion II',
+  lead: [
+    'The Scorpion II is a towable crash attenuator from TrafFix Devices, crash tested to MASH Test Level 3. It hitches behind a support truck and takes the impact if a vehicle runs into the back of your work zone.',
+    'Ours carries an arrow board, so one trailer both protects the crew and tells drivers which way to move over.'
+  ],
+  benefits: [
+    { label: 'MASH Test Level 3', text: 'Crash tested and eligible under MASH TL-3, FHWA eligibility letter CC-138.' },
+    { label: 'Works With Heavy Trucks', text: 'For support vehicles of 12,000 lb or more, with no upper weight limit.' },
+    { label: 'Hitches Like A Trailer', text: 'A lunette eye drops onto the truck\'s pintle hook. No frame to mount on the truck.' },
+    { label: 'Stays In Line', text: 'The telescoping anti-rotation system (TARS) in the tongue limits swing in angled and offset hits.' },
+    { label: 'Crushes In Stages', text: 'Modular sections crush one after another, so only the damaged parts are replaced after a hit.' },
+    { label: 'Arrow Board And Lights', text: 'LED lights are standard, and the arrow board directs traffic around the closure.' }
+  ],
+  specGroups: [
+    { t: 'Crash Rating', rows: [['Standard', 'AASHTO MASH'], ['Test level', 'TL-3'], ['FHWA letter', 'CC-138']] },
+    { t: 'Size', rows: [['Length', '17.8 ft'], ['Width', '8 ft'], ['Height', '4.3 ft'], ['Ground clearance', 'About 12 in.']] },
+    { t: 'Towing', rows: [['Support vehicle', '12,000 lb minimum'], ['Upper weight limit', 'None'], ['Connection', 'Lunette eye to pintle hook'], ['Lights', 'LED, standard']] }
+  ],
+  specs: [
+    ['Make and model', 'TrafFix Devices Scorpion II Towable Attenuator'],
+    ['Crash rating', 'AASHTO MASH, Test Level 3'],
+    ['FHWA eligibility letter', 'CC-138'],
+    ['Length', '17.8 ft'],
+    ['Width', '8 ft'],
+    ['Height', '4.3 ft'],
+    ['Ground clearance', 'About 12 in.'],
+    ['Support vehicle', '12,000 lb minimum, no upper limit'],
+    ['Connection', 'Lunette eye to pintle hook'],
+    ['Anti-rotation', 'Telescoping anti-rotation system (TARS)'],
+    ['Lights', 'LED, standard'],
+    ['Arrow board', 'Included']
+  ],
+  docs: [
+    ['FHWA Eligibility Letter CC-138', 'https://highways.fhwa.dot.gov/sites/fhwa.dot.gov/files/2022-07/cc138.pdf']
+  ]
+};
 export const specsFor = (handle) => UNIT_SPECS[handle] || null;
