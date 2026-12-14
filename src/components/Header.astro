@@ -17,7 +17,7 @@ const nav = [
 // Hover previews under Equipment and Fleet: a quick look at what the tab covers (only products that exist).
 const peekDefs = {
   equipment: { all: 'See all equipment', items: [['variable-message-sign-vms-board', 'VMS Board', '/fleet/cut/vms.png', '#ffe7d2'], ['arrow-board', 'Arrow Board', '/fleet/cut/arrow-board.png', '#fff1c9'], ['light-tower', 'Light Tower', '/fleet/cut/light-tower.png', '#e2edf8'], ['portable-traffic-light', 'Traffic Light', '/fleet/cut/traffic-light.png', '#e3f3d8']] },
-  fleet: { all: 'See the fleet', items: [['truck-mounted-attenuator-tma', 'TMA Truck', '/fleet/tma-side.png', '#ffdede'], ['bucket-van', 'Bucket Van', '/fleet/cut/bucket-van.png', '#e2edf8'], ['basket-truck', 'Cone Truck', '/fleet/cut/basket-truck.png', '#fff1c9'], ['flatbed-truck', 'Flatbed', '/fleet/cut/flatbed-truck.png', '#ebebe8']] }
+  fleet: { all: 'See the fleet', items: [['truck-mounted-attenuator-tma', 'TMA Truck', '/fleet/tma-side.png', '#ffdede'], ['bucket-van', 'Bucket Van', '/fleet/cut/bucket-van.png', '#e2edf8'], ['basket-truck', 'Cone Truck', '/fleet/cut/basket-truck.png', '#fff1c9'], ['bucket-truck', 'Bucket Truck', '/fleet/cut/bucket-truck.png', '#ebebe8']] }
 };
 const allHandles = new Set(['equipment-rentals', 'truck-rentals'].flatMap((h) => (colByHandle.get(h)?.products || []).map((p) => p.handle)));
 const peeks = Object.fromEntries(Object.entries(peekDefs).map(([k, d]) => [k, { all: d.all, items: d.items.filter(([h]) => allHandles.has(h)) }]));
