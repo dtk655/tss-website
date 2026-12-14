@@ -113,9 +113,6 @@ UNIT_SPECS['scorpion-trailer-with-arrow-board'] = {
     ['Anti-rotation', 'Telescoping anti-rotation system (TARS)'],
     ['Lights', 'LED, standard'],
     ['Arrow board', 'Included']
-  ],
-  docs: [
-    ['FHWA Eligibility Letter CC-138', 'https://highways.fhwa.dot.gov/sites/fhwa.dot.gov/files/2022-07/cc138.pdf']
   ]
 };
 export const specsFor = (handle) => UNIT_SPECS[handle] || null;

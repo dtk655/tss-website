@@ -176,7 +176,7 @@ const USE_IC = ['M12 3l9 16H3z M12 10v4 M12 17v.01', 'M4 17l5-5 4 4 7-8', 'M12 2
             <div class="pc__tabs" role="tablist" aria-label="Product details" data-pctabs>
               <button type="button" role="tab" aria-selected="true" class="is-on" data-pct="f">Features</button>
               <button type="button" role="tab" aria-selected="false" data-pct="s">Specifications</button>
-              <button type="button" role="tab" aria-selected="false" data-pct="d">Documents</button>
+              {ms.docs?.length > 0 && <button type="button" role="tab" aria-selected="false" data-pct="d">Documents</button>}
             </div>
             <div class="pc__panel is-on" data-pcp="f" role="tabpanel">
               <ul class="pc__feat">{ms.benefits.map((b) => <li><b>{b.label}</b><span>{b.text}</span></li>)}</ul>
@@ -189,7 +189,7 @@ const USE_IC = ['M12 3l9 16H3z M12 10v4 M12 17v.01', 'M4 17l5-5 4 4 7-8', 'M12 2
               </div>
             </div>
             <div class="pc__panel" data-pcp="d" role="tabpanel">
-              <ul class="pc__docs">{ms.docs.map(([t, u]) => <li><a href={u} target="_blank" rel="noopener"><Fragment set:html={DOC} /><span>{t}</span><em>PDF</em></a></li>)}</ul>
+              <ul class="pc__docs">{(ms.docs || []).map(([t, u]) => <li><a href={u} target="_blank" rel="noopener"><Fragment set:html={DOC} /><span>{t}</span><em>PDF</em></a></li>)}</ul>
             </div>
             <div class="vm__btns pc__btns">
               <a class="ub ub--red ub--sm" href={quote}>Request a Quote</a>
