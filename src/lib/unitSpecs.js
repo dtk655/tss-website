@@ -83,6 +83,11 @@ UNIT_SPECS['scorpion-trailer-with-arrow-board'] = {
   maker: 'TrafFix Devices',
   model: 'Scorpion II Towable Attenuator',
   tag: 'Scorpion II',
+  img: '/photos/scorpion-ii-board.webp',
+  gallery: [
+    { src: '/photos/scorpion-ii-board.webp', alt: 'Scorpion II towable attenuator with its arrow board raised' },
+    { src: '/photos/scorpion-ii-side.webp', alt: 'Scorpion II towable attenuator from the side, arrow board folded flat' }
+  ],
   lead: [
     'The Scorpion II is a towable crash attenuator from TrafFix Devices, crash tested to MASH Test Level 3. It hitches behind a support truck and takes the impact if a vehicle runs into the back of your work zone.',
     'Ours carries an arrow board, so one trailer both protects the crew and tells drivers which way to move over.'
