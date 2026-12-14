@@ -6,6 +6,9 @@ const P = (src, alt) => ({ src, alt });
 const V = (src, poster, alt, pos, ar) => ({ src: poster, video: src, alt, pos, ar });
 
 export const UNIT_MEDIA = {
+  'concrete-barrier-lifter': {
+    hero: { ...P('/photos/concrete-barrier-lifter.webp', 'Barrier lifter gripping a section of concrete barrier, hung from a crane'), pos: '68% 50%' }
+  },
   'basket-truck': {
     hero: P('/photos/basket-truck-619.webp', 'TSS aerial basket truck 619 with its platform raised'), shift: '0%'
   },
