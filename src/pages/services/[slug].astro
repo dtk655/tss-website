@@ -11,7 +11,15 @@ const CHK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.
 // The few points that matter most, shown beside the photo.
 const points = (s.key || s.incl).slice(0, 4);
 const quoteHref = `${SERVICE_QUOTE}&scope=${s.slug}`;
-const ASKS = ['Road and location', 'Type of closure', 'Dates and working hours', 'Permit status', 'Your contact details'];
+const ASKS = [
+  ['Road And Location', 'Route or street, town and state'],
+  ['Type Of Closure', 'Lane, shoulder, full road, shift or detour'],
+  ['Dates And Hours', 'Start date and working hours'],
+  ['Permit And Plans', 'Permit hours if you have them. Attaching plans is optional'],
+  ['Your Contact Details', 'So we know where to send the quote']
+];
+const ROADS = ['Garden State Parkway', 'New Jersey Turnpike', 'NJDOT Highways', 'Port Authority Of NY & NJ', 'NYS Thruway', 'NYSDOT Highways', 'PennDOT Roads'];
+const CERTS = ['OSHA Trained', 'ATSSA Certified Flaggers', 'Rutgers Traffic Control Captains', 'S.W.A.C. Clearance', 'MUTCD Compliant', 'MASH Tested'];
 const STEPS = [
   ['Tell Us About The Job', `Road, closure and dates, in about two minutes. ${s.title} is already selected for you.`],
   ['Our Lane Closure Team Reviews It', 'A person who plans closures every day looks at the road and what it needs.'],
@@ -62,6 +70,20 @@ const cta2 = s.cta2 || ['Ask Our Lane Closure Expert', '/pages/lane-closure#lane
     </div>
   </section>
 
+  <!-- trust line: roads and certifications -->
+  <div class="st" aria-label="Roads we work and certifications we hold">
+    <div class="wrap st__in">
+      <div class="st__row">
+        <span class="st__k">Roads We Work</span>
+        <ul>{ROADS.map((r) => <li>{r}</li>)}</ul>
+      </div>
+      <div class="st__row">
+        <span class="st__k">Certifications</span>
+        <ul>{CERTS.map((c) => <li>{c}</li>)}</ul>
+      </div>
+    </div>
+  </div>
+
   <!-- ================= GETTING A QUOTE ================= -->
   <section class="sg" id="quote" data-rv>
     <div class="wrap sg__in">
@@ -76,17 +98,17 @@ const cta2 = s.cta2 || ['Ask Our Lane Closure Expert', '/pages/lane-closure#lane
       </div>
       <aside class="sg__card" aria-label="Start a lane closure quote">
         <header class="sg__top">
-          <span class="sg__top-k">Lane Closure Quote</span>
+          <div><span class="sg__top-k">Quote Builder</span><b>What We Need From You</b></div>
           <span class="sg__top-t">About 2 min</span>
         </header>
-        <p class="sg__svc"><span>Service</span><b>{s.title}</b><i set:html={CHK}></i></p>
-        <p class="sg__ask">What we will ask</p>
-        <ul class="sg__asks">
-          {ASKS.map((a, i) => <li style={`--i:${i}`}><span></span>{a}</li>)}
-        </ul>
-        <p class="sg__opt">Have plans or a permit? You can attach them. It is optional.</p>
-        <a href={quoteHref} class="sv__btn sv__btn--red sg__go">Start My Quote<Fragment set:html={ARROW} /></a>
-        <p class="sg__alt">Rather talk it through? Call <a href={PHONE_TEL}>{PHONE}</a></p>
+        <p class="sg__svc"><i set:html={CHK}></i><span>Service</span><b>{s.title}</b><em>Already selected</em></p>
+        <ol class="sg__asks">
+          {ASKS.map(([t, d], i) => <li style={`--i:${i}`}><span class="sg__an">{i + 1}</span><b>{t}</b><span class="sg__ad">{d}</span></li>)}
+        </ol>
+        <div class="sg__foot">
+          <a href={quoteHref} class="sv__btn sv__btn--red sg__go">Start My Quote<Fragment set:html={ARROW} /></a>
+          <p class="sg__alt">Rather talk it through? Call <a href={PHONE_TEL}>{PHONE}</a></p>
+        </div>
       </aside>
     </div>
   </section>
@@ -177,26 +199,41 @@ const cta2 = s.cta2 || ['Ask Our Lane Closure Expert', '/pages/lane-closure#lane
   .sg__steps b { display: block; margin-top: 7px; font-size: clamp(1.1rem, 1.35vw, 1.34rem); line-height: 1.2; letter-spacing: -.012em; font-variation-settings: 'wght' 720; font-weight: 400; color: var(--ink); }
   .sg__steps p { margin: 6px 0 0; max-width: 44ch; font-size: clamp(.98rem, 1.08vw, 1.08rem); line-height: 1.5; color: var(--steel); }
 
-  .sg__card { display: grid; gap: 0; padding: 0; border-radius: 18px; background: #fff; border: 1px solid var(--line-dark); box-shadow: 0 40px 70px -50px rgba(20, 23, 26, .55); overflow: hidden; opacity: 0; transform: translateY(18px); transition: opacity .8s .1s ease, transform .9s .1s cubic-bezier(.2, .8, .2, 1); }
+  .sg__card { display: grid; border-radius: 18px; background: #fff; border: 1px solid var(--line-dark); box-shadow: 0 1px 0 rgba(20, 23, 26, .04), 0 44px 70px -54px rgba(20, 23, 26, .6); overflow: hidden; opacity: 0; transform: translateY(18px); transition: opacity .8s .1s ease, transform .9s .1s cubic-bezier(.2, .8, .2, 1); }
   .sg.is-in .sg__card { opacity: 1; transform: none; }
   .sg__card p { max-width: none; }
-  .sg__top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px clamp(18px, 2vw, 28px); background: #16181b; color: #fff; }
-  .sg__top-k { font-size: .8rem; letter-spacing: .14em; text-transform: uppercase; font-variation-settings: 'wght' 700; }
-  .sg__top-t { font-size: .84rem; color: rgba(255, 255, 255, .7); font-variant-numeric: tabular-nums; }
-  .sg__svc { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 12px; margin: 0; padding: clamp(16px, 1.7vw, 22px) clamp(18px, 2vw, 28px); border-bottom: 1px solid var(--line); }
-  .sg__svc span { grid-column: 1; font-size: .78rem; letter-spacing: .1em; text-transform: uppercase; color: var(--steel); font-variation-settings: 'wght' 640; }
-  .sg__svc b { grid-column: 1; font-size: clamp(1.08rem, 1.3vw, 1.28rem); line-height: 1.2; font-variation-settings: 'wght' 720; font-weight: 400; color: var(--ink); }
-  .sg__svc i { grid-column: 2; grid-row: 1 / 3; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: #17602d; color: #fff; }
-  .sg__svc i :global(svg) { width: 14px; height: 14px; }
-  .sg__ask { margin: 0; padding: clamp(14px, 1.5vw, 20px) clamp(18px, 2vw, 28px) 6px; font-size: .78rem; letter-spacing: .1em; text-transform: uppercase; color: var(--steel); font-variation-settings: 'wght' 640; }
-  .sg__asks { display: grid; margin: 0; padding: 0 clamp(18px, 2vw, 28px); list-style: none; }
-  .sg__asks li { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 1rem; color: var(--ink); font-variation-settings: 'wght' 540; }
+  .sg__top { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; padding: clamp(20px, 2.2vw, 30px) var(--cp) clamp(16px, 1.6vw, 22px); }
+  .sg__card { --cp: clamp(20px, 2.4vw, 34px); }
+  .sg__top-k { display: block; margin-bottom: 6px; font-size: .76rem; letter-spacing: .14em; text-transform: uppercase; color: var(--red); font-variation-settings: 'wght' 700; }
+  .sg__top b { display: block; font-size: clamp(1.3rem, 1.8vw, 1.7rem); line-height: 1.1; letter-spacing: -.02em; font-variation-settings: 'wght' 760; font-weight: 400; color: var(--ink); }
+  .sg__top-t { flex: none; padding: 6px 11px; border: 1px solid var(--line-dark); border-radius: 999px; font-size: .82rem; color: var(--steel); font-variation-settings: 'wght' 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .sg__svc { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0 14px; margin: 0 var(--cp); padding: 14px 16px; border-radius: 12px; background: #16181b; color: #fff; }
+  .sg__svc i { grid-row: 1 / 3; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: #fff; color: #16181b; }
+  .sg__svc i :global(svg) { width: 13px; height: 13px; }
+  .sg__svc span { grid-column: 2; font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; color: rgba(255, 255, 255, .6); font-variation-settings: 'wght' 640; }
+  .sg__svc b { grid-column: 2; font-size: clamp(1.02rem, 1.2vw, 1.16rem); line-height: 1.25; font-variation-settings: 'wght' 700; font-weight: 400; }
+  .sg__svc em { grid-column: 3; grid-row: 1 / 3; font-style: normal; font-size: .84rem; color: rgba(255, 255, 255, .7); white-space: nowrap; }
+  .sg__asks { display: grid; margin: 6px 0 0; padding: 0 var(--cp); list-style: none; }
+  .sg__asks li { display: grid; grid-template-columns: 26px minmax(0, 1fr); align-items: baseline; gap: 2px 14px; padding: 14px 0; border-bottom: 1px solid var(--line); }
   .sg__asks li:last-child { border-bottom: 0; }
-  .sg__asks li span { flex: none; width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid var(--line-dark); }
-  .sg__opt { max-width: none; margin: 0; padding: 12px clamp(18px, 2vw, 28px); font-size: .92rem; line-height: 1.45; color: var(--steel); background: var(--haze); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-  .sg__go { box-shadow: none; margin: clamp(16px, 1.8vw, 24px) clamp(18px, 2vw, 28px) 0; min-height: 56px; font-size: 1.06rem; }
-  .sg__alt { margin: 0; padding: 14px clamp(18px, 2vw, 28px) clamp(18px, 2vw, 24px); text-align: center; font-size: .95rem; color: var(--steel); }
+  .sg__an { grid-row: 1 / 3; font-size: .82rem; color: var(--steel); font-variation-settings: 'wght' 700; font-variant-numeric: tabular-nums; }
+  .sg__an::before { content: '0'; }
+  .sg__asks b { font-size: 1.02rem; line-height: 1.3; font-variation-settings: 'wght' 680; font-weight: 400; color: var(--ink); }
+  .sg__ad { grid-column: 2; font-size: .93rem; line-height: 1.4; color: var(--steel); }
+  .sg__foot { display: grid; gap: 12px; padding: clamp(16px, 1.8vw, 22px) var(--cp) clamp(18px, 2vw, 26px); background: var(--haze); border-top: 1px solid var(--line); }
+  .sg__go { box-shadow: none; min-height: 56px; font-size: 1.06rem; }
+  .sg__alt { margin: 0; text-align: center; font-size: .95rem; color: var(--steel); }
   .sg__alt a { color: var(--ink); font-variation-settings: 'wght' 700; }
+
+  /* ---------- trust line between the two sections ---------- */
+  .st { background: #16181b; color: #fff; }
+  .st__in { display: grid; }
+  .st__row { display: grid; grid-template-columns: 150px minmax(0, 1fr); align-items: baseline; gap: 8px clamp(16px, 2.4vw, 40px); padding: clamp(14px, 1.4vw, 20px) 0; }
+  .st__row + .st__row { border-top: 1px solid rgba(255, 255, 255, .12); }
+  .st__k { font-size: .76rem; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); font-variation-settings: 'wght' 700; }
+  .st ul { --n: clamp(9px, .95vw, 18px); display: flex; flex-wrap: wrap; row-gap: 8px; margin: 0 0 0 calc(var(--n) * -1); padding: 0; list-style: none; overflow: hidden; }
+  .st li { margin-left: -1px; padding: 0 var(--n); border-left: 1px solid rgba(255, 255, 255, .28); font-size: clamp(.88rem, .98vw, 1.02rem); line-height: 1.1; color: rgba(255, 255, 255, .9); font-variation-settings: 'wght' 560; }
+  .sg { border-top: 0; }
 
   @media (max-width: 900px) {
     .sa__in, .sg__in { grid-template-columns: minmax(0, 1fr); }
@@ -213,6 +250,12 @@ const cta2 = s.cta2 || ['Ask Our Lane Closure Expert', '/pages/lane-closure#lane
     .sv__stats b { font-size: 1.12rem; }
     .sv__stats span { font-size: .76rem; }
     .sa { padding-top: 36px; }
+    .st__row { grid-template-columns: minmax(0, 1fr); padding: 16px 0; }
+    .st li { font-size: .88rem; }
+    .sg__top b { font-size: 1.2rem; }
+    .sg__asks { padding-bottom: 6px; }
+    .sg__svc em { display: none; }
+    .sg__svc { grid-template-columns: auto minmax(0, 1fr); }
     .sa__list li { grid-template-columns: 34px minmax(0, 1fr); }
   }
   @media (prefers-reduced-motion: reduce) {
