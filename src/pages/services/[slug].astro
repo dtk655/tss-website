@@ -18,8 +18,9 @@ const ASKS = [
   ['Permit And Plans', 'Permit hours if you have them. Attaching plans is optional'],
   ['Your Contact Details', 'So we know where to send the quote']
 ];
-const ROADS = ['Garden State Parkway', 'New Jersey Turnpike', 'NJDOT Highways', 'Port Authority Of NY & NJ', 'NYS Thruway', 'NYSDOT Highways', 'PennDOT Roads'];
-const CERTS = ['OSHA Trained', 'ATSSA Certified Flaggers', 'Rutgers Traffic Control Captains', 'S.W.A.C. Clearance', 'MUTCD Compliant', 'MASH Tested'];
+const LOGO = 'https://cdn.shopify.com/s/files/1/0587/7701/0241/files/Untitled_design_';
+const ROADS = [['Garden State Parkway', 23], ['New Jersey Turnpike', 26], ['NJDOT Highways', 27], ['Port Authority Of NY & NJ', 28], ['NYS Thruway', 24], ['NYSDOT Highways', 29], ['PennDOT Roads', 30]];
+const CERTS = [['OSHA Trained', 14], ['ATSSA Certified Flaggers', 18], ['Rutgers Traffic Control Captains', 16], ['S.W.A.C. Clearance', 15], ['MUTCD Compliant', 17], ['MASH Tested', 22]];
 const STEPS = [
   ['Tell Us About The Job', `Road, closure and dates, in about two minutes. ${s.title} is already selected for you.`],
   ['Our Lane Closure Team Reviews It', 'A person who plans closures every day looks at the road and what it needs.'],
@@ -75,11 +76,11 @@ const cta2 = s.cta2 || ['Ask Our Lane Closure Expert', '/pages/lane-closure#lane
     <div class="wrap st__in">
       <div class="st__row">
         <span class="st__k">Roads We Work</span>
-        <ul>{ROADS.map((r) => <li>{r}</li>)}</ul>
+        <ul style={`--cols:${ROADS.length}`}>{ROADS.map(([n, f]) => <li><span class="st__lg"><img src={`${LOGO}${f}.png`} alt="" width="44" height="44" loading="lazy" /></span>{n}</li>)}</ul>
       </div>
       <div class="st__row">
         <span class="st__k">Certifications</span>
-        <ul>{CERTS.map((c) => <li>{c}</li>)}</ul>
+        <ul style={`--cols:${CERTS.length}`}>{CERTS.map(([n, f]) => <li><span class="st__lg st__lg--seal"><img src={`${LOGO}${f}.png`} alt="" width="44" height="44" loading="lazy" /></span>{n}</li>)}</ul>
       </div>
     </div>
   </div>
@@ -228,11 +229,16 @@ const cta2 = s.cta2 || ['Ask Our Lane Closure Expert', '/pages/lane-closure#lane
   /* ---------- trust line between the two sections ---------- */
   .st { background: #16181b; color: #fff; }
   .st__in { display: grid; }
-  .st__row { display: grid; grid-template-columns: 150px minmax(0, 1fr); align-items: baseline; gap: 8px clamp(16px, 2.4vw, 40px); padding: clamp(14px, 1.4vw, 20px) 0; }
+  .st__row { display: grid; grid-template-columns: 150px minmax(0, 1fr); align-items: center; gap: 12px clamp(16px, 2.4vw, 40px); padding: clamp(14px, 1.4vw, 20px) 0; }
   .st__row + .st__row { border-top: 1px solid rgba(255, 255, 255, .12); }
   .st__k { font-size: .76rem; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); font-variation-settings: 'wght' 700; }
-  .st ul { --n: clamp(9px, .95vw, 18px); display: flex; flex-wrap: wrap; row-gap: 8px; margin: 0 0 0 calc(var(--n) * -1); padding: 0; list-style: none; overflow: hidden; }
-  .st li { margin-left: -1px; padding: 0 var(--n); border-left: 1px solid rgba(255, 255, 255, .28); font-size: clamp(.88rem, .98vw, 1.02rem); line-height: 1.1; color: rgba(255, 255, 255, .9); font-variation-settings: 'wght' 560; }
+  .st ul { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 12px clamp(10px, 1.2vw, 22px); margin: 0; padding: 0; list-style: none; }
+  .st li { display: flex; align-items: center; gap: 10px; min-width: 0; font-size: clamp(.8rem, .86vw, .95rem); line-height: 1.22; color: rgba(255, 255, 255, .92); font-variation-settings: 'wght' 580; }
+  .st__lg { flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 3px; box-sizing: border-box; border-radius: 10px; background: #fff; overflow: hidden; }
+  .st__lg--seal { border-radius: 50%; padding: 4px; }
+  .st__lg img { width: 100%; height: 100%; object-fit: contain; display: block; }
+  @media (max-width: 1180px) { .st ul { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  @media (max-width: 900px) { .st__row { grid-template-columns: minmax(0, 1fr); } .st ul { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   .sg { border-top: 0; }
 
   @media (max-width: 900px) {
@@ -250,8 +256,10 @@ const cta2 = s.cta2 || ['Ask Our Lane Closure Expert', '/pages/lane-closure#lane
     .sv__stats b { font-size: 1.12rem; }
     .sv__stats span { font-size: .76rem; }
     .sa { padding-top: 36px; }
-    .st__row { grid-template-columns: minmax(0, 1fr); padding: 16px 0; }
-    .st li { font-size: .88rem; }
+    .st__row { padding: 16px 0; }
+    .st ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .st li { font-size: .84rem; }
+    .st__lg { width: 38px; height: 38px; }
     .sg__top b { font-size: 1.2rem; }
     .sg__asks { padding-bottom: 6px; }
     .sg__svc em { display: none; }
