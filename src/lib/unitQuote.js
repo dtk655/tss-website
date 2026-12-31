@@ -4,7 +4,7 @@ import { VMS_MODELS } from './vmsModels.js';
 
 const NOT_SURE = 'Not Sure Yet';
 const PICKS = {
-  'variable-message-sign-vms-board': { variant: true, label: 'Which Board Do You Want?', opts: [...VMS_MODELS.map((m) => m.name), NOT_SURE], extra: { id: 'message', label: 'What Should It Say?', ph: 'e.g. ROAD WORK AHEAD / EXPECT DELAYS' } },
+  'variable-message-sign-vms-board': { variant: true, label: 'Which Board Do You Want?', opts: [...VMS_MODELS.map((m) => m.name), NOT_SURE] },
   'bucket-truck': { variant: true, label: 'What Working Height?', opts: ['45 ft', '60 ft', '85 ft', NOT_SURE] },
   'truck-mounted-attenuator-tma': { label: 'With An Operator?', opts: ['With Our Certified Operator', 'Truck Only', NOT_SURE] }
 };
