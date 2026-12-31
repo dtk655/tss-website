@@ -1,19 +1,22 @@
 ---
 // Thin trust band: the roads we work and the certifications we hold. Shared by service and unit pages.
+const { certs = true } = Astro.props;
 const LOGO = 'https://cdn.shopify.com/s/files/1/0587/7701/0241/files/Untitled_design_';
 const ROADS = [['Garden State Parkway', 23], ['New Jersey Turnpike', 26], ['NJDOT Highways', 27], ['Port Authority Of NY & NJ', 28], ['NYS Thruway', 24], ['NYSDOT Highways', 29], ['PennDOT Roads', 30]];
 const CERTS = [['OSHA Trained', 14], ['ATSSA Certified Flaggers', 18], ['Rutgers Traffic Control Captains', 16], ['S.W.A.C. Clearance', 15], ['MUTCD Compliant', 17], ['MASH Tested', 22]];
 ---
-<div class="st" aria-label="Roads we work and certifications we hold">
+<div class="st" aria-label={certs ? "Roads we’re on and certifications we hold" : "Roads we’re on"}>
   <div class="wrap st__in">
     <div class="st__row">
-      <span class="st__k">Roads We Work</span>
+      <span class="st__k">Roads We’re On</span>
       <ul style={`--cols:${ROADS.length}`}>{ROADS.map(([n, f]) => <li><span class="st__lg"><img src={`${LOGO}${f}.png`} alt="" width="44" height="44" loading="lazy" /></span>{n}</li>)}</ul>
     </div>
+    {certs && (
     <div class="st__row">
       <span class="st__k">Certifications</span>
       <ul style={`--cols:${CERTS.length}`}>{CERTS.map(([n, f]) => <li><span class="st__lg st__lg--seal"><img src={`${LOGO}${f}.png`} alt="" width="44" height="44" loading="lazy" /></span>{n}</li>)}</ul>
     </div>
+    )}
   </div>
 </div>
 

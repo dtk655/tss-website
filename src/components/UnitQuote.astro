@@ -1,0 +1,286 @@
+---
+// Quote form built into each equipment and fleet page. Sends the same JSON shape as the main
+// quote builder to the same webhook, so requests land in the same place.
+import { quoteFor } from '../lib/unitQuote.js';
+import { PHONE, PHONE_TEL, EMAIL, FORM_WEBHOOK } from '../lib/config.js';
+const { p, short, isFleet = false, sellable = false } = Astro.props;
+const { pick } = quoteFor(p.handle, { isFleet });
+const id = (s) => `uq-${s}`;
+const AR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const NEXT = [
+  ['We Check Availability', 'For your dates and location.'],
+  ['You Get A Written Quote', 'Usually within 1 business day. No cost and no obligation.'],
+  ['Nothing Is Scheduled Yet', 'We confirm everything with you first.']
+];
+---
+<section class="uq" id="quote">
+  <div class="wrap uq__in">
+    <div class="uq__side">
+      <p class="uq__k"><span></span>Get a quote</p>
+      <h2>Get Your Quote <em>Right Here.</em></h2>
+      <p class="uq__lede">Fill this out right here. It takes about two minutes and goes straight to our rental team.</p>
+      <ol class="uq__next">
+        {NEXT.map(([t, d], i) => <li><span>{i + 1}</span><div><b>{t}</b><p>{d}</p></div></li>)}
+      </ol>
+      <p class="uq__call">Rather talk it through? Call <a href={PHONE_TEL}>{PHONE}</a></p>
+    </div>
+
+    <form class="uq__form" data-uq novalidate data-webhook={FORM_WEBHOOK} data-title={p.title} data-handle={p.handle} data-email={EMAIL} data-phone={PHONE} data-tel={PHONE_TEL} data-pick-label={pick.label} data-pick-variant={pick.variant ? '1' : ''}>
+      <header class="uq__top">
+        <div><span>Rental Quote</span><b>{short}</b></div>
+        <em>About 2 min</em>
+      </header>
+
+      <div class="uq__body">
+        <fieldset class="uq__f">
+          <legend>{pick.label}</legend>
+          <div class="uq__seg" data-seg="pick">
+            {pick.opts.map((o) => <button type="button" data-v={o} aria-pressed="false">{o}</button>)}
+          </div>
+        </fieldset>
+
+        {pick.extra && (
+          <label class="uq__f"><span>{pick.extra.label} <i>Optional</i></span><input type="text" name={pick.extra.id} placeholder={pick.extra.ph} data-extra={pick.extra.label} /></label>
+        )}
+
+        <div class="uq__row">
+          <fieldset class="uq__f uq__f--qty">
+            <legend>How Many?</legend>
+            <div class="uq__qty"><button type="button" data-qty="-1" aria-label="One less">−</button><input type="number" name="qty" value="1" min="1" max="999" inputmode="numeric" aria-label="Quantity" /><button type="button" data-qty="1" aria-label="One more">+</button></div>
+          </fieldset>
+          {sellable && (
+            <fieldset class="uq__f">
+              <legend>Rent Or Buy?</legend>
+              <div class="uq__seg" data-seg="mode"><button type="button" data-v="Rent" aria-pressed="true" class="is-on">Rent</button><button type="button" data-v="Buy" aria-pressed="false">Buy</button><button type="button" data-v="Quote Both" aria-pressed="false">Quote Both</button></div>
+            </fieldset>
+          )}
+        </div>
+
+        <div class="uq__row" data-dates>
+          <label class="uq__f"><span>Rental Start</span><input type="date" name="deliverDate" required /></label>
+          <label class="uq__f"><span>Rental End <i>A guess is fine</i></span><input type="date" name="pickupDate" /></label>
+        </div>
+
+        <fieldset class="uq__f">
+          <legend>How Do You Want To Get It?</legend>
+          <div class="uq__seg" data-seg="fulfill"><button type="button" data-v="Deliver It" aria-pressed="true" class="is-on">Deliver It</button><button type="button" data-v="Customer Pick Up" aria-pressed="false">Customer Pick Up</button></div>
+        </fieldset>
+        <div class="uq__row uq__row--addr" data-deliver>
+          <label class="uq__f"><span>Delivery Address</span><input type="text" name="address" placeholder="Street address or jobsite" autocomplete="street-address" required /></label>
+          <label class="uq__f"><span>ZIP Code</span><input type="text" name="zip" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" autocomplete="postal-code" required /></label>
+        </div>
+        <p class="uq__note" data-pickup hidden>Customer Pick Up is at 448 Hollywood Avenue, South Plainfield, NJ 07080. We’ll confirm the time with you.</p>
+        <p class="uq__note" data-deliver>Rentals deliver in NJ, NY, PA and CT.</p>
+
+        <fieldset class="uq__f">
+          <legend>Timing</legend>
+          <div class="uq__seg" data-seg="timing"><button type="button" data-v="Standard" aria-pressed="true" class="is-on">Standard</button><button type="button" data-v="Rush/Emergency" aria-pressed="false">Rush/Emergency</button></div>
+        </fieldset>
+
+        <div class="uq__row">
+          <label class="uq__f"><span>Your Name</span><input type="text" name="name" autocomplete="name" required /></label>
+          <label class="uq__f"><span>Company Or Agency <i>Optional</i></span><input type="text" name="company" autocomplete="organization" /></label>
+        </div>
+        <div class="uq__row">
+          <label class="uq__f"><span>Email</span><input type="email" name="email" autocomplete="email" placeholder="you@company.com" required /></label>
+          <label class="uq__f"><span>Phone <i>Optional</i></span><input type="tel" name="phone" autocomplete="tel" placeholder="(908) 555-0123" /></label>
+        </div>
+        <label class="uq__f"><span>Anything Else About The Job? <i>Optional</i></span><textarea name="notes" rows="3" placeholder="Access, placement, timing…"></textarea></label>
+        <label class="uq__hp" aria-hidden="true">Leave this empty<input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
+      </div>
+
+      <footer class="uq__foot">
+        <p class="uq__err" data-err hidden role="alert"></p>
+        <button type="submit" class="uq__send">Send My Quote Request<Fragment set:html={AR} /></button>
+        <p class="uq__fine">Need several items on one quote? Use the <a href={`/pages/request-a-quote?${new URLSearchParams({ type: 'rental', add: p.handle, t: p.title }).toString()}`}>full quote builder</a>.</p>
+      </footer>
+
+      <div class="uq__done" data-done hidden tabindex="-1">
+        <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" /><path d="M31 51l13 13 26-28" /></svg>
+        <h3>Request Sent.</h3>
+        <p>We have your request for the {short}. Our rental team will reply with a written quote, usually within 1 business day.</p>
+        <p class="uq__ref">Reference <b data-ref></b></p>
+        <p>Questions in the meantime? Call <a href={PHONE_TEL}>{PHONE}</a>.</p>
+      </div>
+    </form>
+  </div>
+</section>
+
+<script is:inline>
+  (() => {
+    const form = document.querySelector('[data-uq]');
+    if (!form) return;
+    const D = form.dataset;
+    const $ = (n) => form.elements[n];
+    const state = { pick: '', mode: 'Rent', fulfill: 'Deliver It', timing: 'Standard' };
+    const today = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+    $('deliverDate').min = today; $('pickupDate').min = today;
+    $('deliverDate').addEventListener('change', () => { $('pickupDate').min = $('deliverDate').value || today; });
+
+    const sync = () => {
+      const deliver = state.fulfill === 'Deliver It';
+      form.querySelectorAll('[data-deliver]').forEach((e) => { e.hidden = !deliver; });
+      form.querySelector('[data-pickup]').hidden = deliver;
+      $('address').required = deliver; $('zip').required = deliver;
+      const buyOnly = state.mode === 'Buy';
+      form.querySelector('[data-dates]').hidden = buyOnly;
+      $('deliverDate').required = !buyOnly;
+    };
+    const setSeg = (name, v) => {
+      state[name] = v;
+      form.querySelectorAll(`[data-seg="${name}"] button`).forEach((b) => { const on = b.dataset.v === v; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on); });
+      form.querySelector(`[data-seg="${name}"]`)?.classList.remove('is-bad');
+      sync();
+    };
+    form.querySelectorAll('[data-seg]').forEach((seg) => seg.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) setSeg(seg.dataset.seg, b.dataset.v); }));
+    form.querySelectorAll('[data-qty]').forEach((b) => b.addEventListener('click', () => { const q = $('qty'); q.value = Math.max(1, Math.min(999, (parseInt(q.value, 10) || 1) + +b.dataset.qty)); }));
+    form.addEventListener('input', (e) => e.target.closest('.uq__f')?.classList.remove('is-bad'));
+    // Buttons elsewhere on the page can jump here with a choice already made (e.g. a message board card).
+    document.querySelectorAll('[data-uq-pick]').forEach((a) => a.addEventListener('click', () => setSeg('pick', a.dataset.uqPick)));
+    document.querySelectorAll('[data-uq-mode]').forEach((a) => a.addEventListener('click', () => setSeg('mode', a.dataset.uqMode)));
+    sync();
+
+    const err = form.querySelector('[data-err]');
+    const fmtDate = (v) => (v ? new Date(v + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }) : '');
+    const build = () => {
+      const v = (n) => ($(n)?.value || '').trim();
+      const qty = Math.max(1, parseInt(v('qty'), 10) || 1);
+      const picked = D.pickVariant && state.pick && state.pick !== 'Not Sure Yet' ? state.pick : '';
+      const buyOnly = state.mode === 'Buy';
+      const item = { desc: D.title + (picked ? ` - ${picked}` : ''), qty };
+      if (state.mode === 'Quote Both') item.alsoQuotePurchase = true;
+      const deliver = state.fulfill === 'Deliver It';
+      const extra = form.querySelector('[data-extra]');
+      const job = [
+        [D.pickLabel.replace(/\?$/, ''), state.pick || 'Not answered'],
+        extra && extra.value.trim() && [extra.dataset.extra.replace(/\?$/, ''), extra.value.trim()],
+        form.querySelector('[data-seg="mode"]') && ['Rent or buy', state.mode],
+        ['Getting it', state.fulfill],
+        deliver && ['Delivery address', v('address')],
+        deliver && ['ZIP code', v('zip')],
+        ['Timing', state.timing],
+        !buyOnly && ['Rental start', fmtDate(v('deliverDate'))],
+        !buyOnly && v('pickupDate') && ['Rental end', fmtDate(v('pickupDate'))],
+        v('notes') && ['Notes', v('notes')]
+      ].filter(Boolean);
+      const about = [['Name', v('name')], v('company') && ['Company', v('company')], ['Email', v('email')], v('phone') && ['Phone', v('phone')]].filter(Boolean);
+      const rush = state.timing === 'Rush/Emergency';
+      const type = buyOnly ? 'products' : 'rental';
+      const summary = [`Quote request: ${buyOnly ? 'Product Pricing' : 'Rental Pricing'} (from the ${D.title} page)`, '', ...(rush ? [`[RUSH/EMERGENCY ${deliver ? 'DELIVERY' : 'PICK UP'}]`, ''] : []), 'ITEMS', `${qty} x ${item.desc}${item.alsoQuotePurchase ? ' [ALSO QUOTE PURCHASE PRICE]' : ''}`, '', 'THE JOB', ...job.map(([k, x]) => `${k}: ${x}`), '', 'CONTACT', ...about.map(([k, x]) => `${k}: ${x}`)].join('\n');
+      const ref = (form.dataset.ref ||= 'TSS-' + Date.now().toString(36).slice(-6).toUpperCase() + Math.random().toString(36).slice(2, 4).toUpperCase());
+      return {
+        type, ref, files: [], source: 'unit-page',
+        answers: { job: { unit: D.handle, option: state.pick, [extra ? extra.name : '_']: extra ? extra.value.trim() : undefined, mode: state.mode, fulfill: state.fulfill, address: v('address'), zip: v('zip'), timing: state.timing, deliverDate: v('deliverDate'), pickupDate: v('pickupDate'), notes: v('notes'), items: [item] }, about: { name: v('name'), company: v('company'), email: v('email'), phone: v('phone') } },
+        review: { job, about }, summary, rush, quoteList: [], page: location.pathname, submittedAt: new Date().toISOString()
+      };
+    };
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      err.hidden = true;
+      if ($('website').value) return;
+      let first = null;
+      const bad = (el) => { el.classList.add('is-bad'); first ||= el; };
+      if (!state.pick) bad(form.querySelector('[data-seg="pick"]'));
+      [...form.querySelectorAll('input[required], textarea[required]')].forEach((i) => { if (!i.closest('[hidden]') && !i.checkValidity()) bad(i.closest('.uq__f')); });
+      if (first) {
+        err.textContent = 'A few things are missing. They are marked in red.'; err.hidden = false;
+        first.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        return;
+      }
+      const btn = form.querySelector('.uq__send');
+      const label = btn.innerHTML;
+      btn.disabled = true; btn.textContent = 'Sending…';
+      const payload = build();
+      try {
+        if (!D.webhook) throw new Error('no webhook');
+        const r = await fetch(D.webhook, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        form.querySelector('.uq__body').hidden = true; form.querySelector('.uq__foot').hidden = true;
+        const done = form.querySelector('[data-done]');
+        done.querySelector('[data-ref]').textContent = payload.ref;
+        done.hidden = false; done.focus({ preventScroll: true });
+        form.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      } catch {
+        err.innerHTML = `That didn’t go through. Your answers are still here. <a href="mailto:${D.email}?subject=${encodeURIComponent('Quote request: ' + D.title)}&body=${encodeURIComponent(payload.summary)}">Email this request instead</a>, try again in a minute, or call <a href="${D.tel}">${D.phone}</a>.`;
+        err.hidden = false;
+        btn.disabled = false; btn.innerHTML = label;
+      }
+    });
+  })();
+</script>
+
+<style>
+  .uq { padding: clamp(56px, 7vw, 104px) 0; background: var(--haze); scroll-margin-top: var(--hdr-h, 120px); }
+  .uq__in { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); align-items: start; gap: clamp(28px, 5vw, 88px); }
+  .uq__side { position: sticky; top: calc(var(--hdr-h, 120px) + 28px); }
+  .uq__k { display: flex; align-items: center; gap: 12px; margin: 0 0 14px; color: var(--red); font-size: .78rem; letter-spacing: .18em; text-transform: uppercase; font-variation-settings: 'wght' 720; }
+  .uq__k span { width: 26px; height: 2px; background: currentColor; }
+  .uq h2 { margin: 0; font-size: clamp(2rem, 3.8vw, 3.4rem); line-height: 1; letter-spacing: -.035em; font-variation-settings: 'wght' 800; font-weight: 400; color: var(--ink); }
+  .uq h2 em { font-style: normal; color: var(--red); }
+  .uq__lede { margin: clamp(14px, 1.4vw, 20px) 0 0; max-width: 40ch; font-size: clamp(1rem, 1.15vw, 1.14rem); line-height: 1.55; color: var(--steel); }
+  .uq__next { display: grid; margin: clamp(22px, 2.4vw, 34px) 0 0; padding: 0; list-style: none; border-top: 1px solid var(--line-dark); }
+  .uq__next li { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 12px; align-items: baseline; padding: 14px 0; border-bottom: 1px solid var(--line-dark); }
+  .uq__next span { font-size: .82rem; color: var(--red); font-variation-settings: 'wght' 700; font-variant-numeric: tabular-nums; }
+  .uq__next span::before { content: '0'; }
+  .uq__next b { display: block; font-size: 1.04rem; line-height: 1.25; font-variation-settings: 'wght' 700; font-weight: 400; color: var(--ink); }
+  .uq__next p { margin: 3px 0 0; font-size: .95rem; line-height: 1.45; color: var(--steel); }
+  .uq__call { margin: clamp(16px, 1.8vw, 24px) 0 0; font-size: 1rem; color: var(--steel); }
+  .uq__call a { color: var(--ink); font-variation-settings: 'wght' 700; }
+
+  .uq__form { --cp: clamp(18px, 2.4vw, 34px); border-radius: 18px; background: #fff; border: 1px solid var(--line-dark); box-shadow: 0 1px 0 rgba(20, 23, 26, .04), 0 44px 70px -54px rgba(20, 23, 26, .6); overflow: hidden; }
+  .uq__top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px var(--cp); background: #16181b; color: #fff; }
+  .uq__top span { display: block; margin-bottom: 3px; font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); font-variation-settings: 'wght' 700; }
+  .uq__top b { display: block; font-size: clamp(1.1rem, 1.4vw, 1.34rem); line-height: 1.15; letter-spacing: -.01em; font-variation-settings: 'wght' 740; font-weight: 400; }
+  .uq__top em { flex: none; padding: 6px 11px; border: 1px solid rgba(255, 255, 255, .28); border-radius: 999px; font-style: normal; font-size: .82rem; color: rgba(255, 255, 255, .8); white-space: nowrap; }
+  .uq__body { display: grid; gap: clamp(16px, 1.6vw, 22px); padding: clamp(20px, 2.2vw, 30px) var(--cp); }
+  .uq__body[hidden], .uq__foot[hidden], .uq [hidden] { display: none; }
+  .uq__row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(12px, 1.3vw, 18px); align-items: end; }
+  .uq__row--addr { grid-template-columns: minmax(0, 1fr) 130px; }
+  .uq__f { display: grid; gap: 8px; min-width: 0; margin: 0; padding: 0; border: 0; }
+  .uq__f > span, .uq__f legend { padding: 0; font-size: .9rem; color: var(--ink); font-variation-settings: 'wght' 680; }
+  .uq__f legend { margin-bottom: 8px; }
+  .uq__f i { margin-left: 6px; font-style: normal; font-size: .82rem; color: var(--steel); font-variation-settings: 'wght' 480; }
+  .uq__f input, .uq__f textarea { width: 100%; box-sizing: border-box; min-height: 50px; padding: 12px 14px; border: 1.5px solid var(--line-dark); border-radius: 10px; background: #fff; color: var(--ink); font: inherit; font-size: 1rem; transition: border-color .15s ease; }
+  .uq__f textarea { min-height: 0; resize: vertical; line-height: 1.5; }
+  .uq__f input:focus, .uq__f textarea:focus { outline: 0; border-color: var(--ink); }
+  .uq__f input:focus-visible, .uq__f textarea:focus-visible, .uq__seg button:focus-visible, .uq__qty button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .uq__seg { display: flex; flex-wrap: wrap; gap: 8px; }
+  .uq__seg button { flex: 1 1 auto; min-height: 48px; padding: 0 16px; border: 1.5px solid var(--line-dark); border-radius: 10px; background: #fff; color: var(--ink); font: inherit; font-size: .98rem; font-variation-settings: 'wght' 620; cursor: pointer; transition: background .15s ease, color .15s ease, border-color .15s ease; }
+  .uq__seg button:hover { border-color: var(--ink); }
+  .uq__seg button.is-on { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .uq__seg.is-bad button { border-color: var(--red); }
+  .uq__f.is-bad input, .uq__f.is-bad textarea { border-color: var(--red); }
+  .uq__qty { display: grid; grid-template-columns: 50px minmax(0, 1fr) 50px; border: 1.5px solid var(--line-dark); border-radius: 10px; overflow: hidden; }
+  .uq__qty button { min-height: 48px; border: 0; background: var(--haze); color: var(--ink); font: inherit; font-size: 1.3rem; cursor: pointer; }
+  .uq__qty input { min-height: 48px; padding: 0; border: 0; border-radius: 0; text-align: center; font-variation-settings: 'wght' 700; -moz-appearance: textfield; appearance: textfield; }
+  .uq__qty input::-webkit-outer-spin-button, .uq__qty input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .uq__note { margin: -6px 0 0; font-size: .9rem; line-height: 1.45; color: var(--steel); }
+  .uq__hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  .uq__foot { display: grid; gap: 12px; padding: clamp(16px, 1.8vw, 22px) var(--cp) clamp(18px, 2vw, 26px); background: var(--haze); border-top: 1px solid var(--line); }
+  .uq__send { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 58px; padding: 0 24px; border: 0; border-radius: 999px; background: var(--red); color: #fff; font: inherit; font-size: 1.08rem; font-variation-settings: 'wght' 720; cursor: pointer; transition: background .15s ease; }
+  .uq__send:hover { background: var(--red-press); }
+  .uq__send:disabled { opacity: .7; cursor: default; }
+  .uq__send :global(svg) { width: 18px; height: 18px; }
+  .uq__fine { margin: 0; text-align: center; font-size: .9rem; color: var(--steel); }
+  .uq__fine a, .uq__err :global(a) { color: var(--ink); font-variation-settings: 'wght' 680; }
+  .uq__err { margin: 0; padding: 12px 14px; border-radius: 10px; border: 1px solid rgba(182, 6, 6, .35); background: #fff; color: var(--ink); font-size: .95rem; line-height: 1.45; }
+  .uq__done { display: grid; justify-items: center; gap: 10px; padding: clamp(36px, 5vw, 64px) var(--cp); text-align: center; outline: 0; }
+  .uq__done svg { width: 64px; height: 64px; fill: none; stroke: #17602d; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+  .uq__done h3 { margin: 6px 0 0; font-size: clamp(1.5rem, 2.2vw, 2rem); letter-spacing: -.02em; font-variation-settings: 'wght' 780; font-weight: 400; }
+  .uq__done p { margin: 0; max-width: 44ch; line-height: 1.55; color: var(--steel); }
+  .uq__done a { color: var(--ink); font-variation-settings: 'wght' 700; }
+  .uq__ref { padding: 8px 14px; border: 1px solid var(--line-dark); border-radius: 999px; font-size: .92rem; }
+  .uq__ref b { color: var(--ink); font-variation-settings: 'wght' 720; font-weight: 400; letter-spacing: .04em; }
+  @media (max-width: 900px) {
+    .uq__in { grid-template-columns: minmax(0, 1fr); }
+    .uq__side { position: static; }
+  }
+  @media (max-width: 640px) {
+    .uq h2 { font-size: clamp(1.6rem, 7.4vw, 2.2rem); }
+    .uq__row { grid-template-columns: minmax(0, 1fr); }
+    .uq__row--addr { grid-template-columns: minmax(0, 1fr) 110px; }
+    .uq__seg button { flex: 1 1 calc(50% - 4px); padding: 0 10px; }
+    .uq__next { display: none; }
+  }
+</style>
