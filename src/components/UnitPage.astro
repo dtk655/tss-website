@@ -1,4 +1,5 @@
 ---
+import TrustLine from './TrustLine.astro';
 import { unitName, unitShort } from '../lib/unitNames.js';
 import { badgesFor } from '../lib/unitBadges.js';
 import { VMS_MODELS } from '../lib/vmsModels.js';
@@ -199,7 +200,7 @@ const USE_IC = ['M12 3l9 16H3z M12 10v4 M12 17v.01', 'M4 17l5-5 4 4 7-8', 'M12 2
         </article>
       </div>
     </section>
-  ) : (<>
+  ) : models.length > 0 ? null : (<>
   <!-- ============ OVERVIEW ============ -->
   <section class="us ovx" id="overview">
     <div class="wrap ovx__grid">
@@ -226,66 +227,6 @@ const USE_IC = ['M12 3l9 16H3z M12 10v4 M12 17v.01', 'M4 17l5-5 4 4 7-8', 'M12 2
       )}
     </div>
   </section>
-
-  {ms?.groups && (
-    <section class="us us--haze" id="features">
-      <div class="wrap">
-        <div class="us__h us__h--row">
-          <div>
-            <p class="un__k un__k--dk"><span></span>{ms.maker} {ms.model}</p>
-            <h2>Built for <em>the long shift.</em></h2>
-          </div>
-        </div>
-        <div class="ft">
-          {ms.groups.map((g) => (
-            <div class="ft__g"><h3>{g.t}</h3><ul>{g.items.map((x) => <li>{x}</li>)}</ul></div>
-          ))}
-        </div>
-        {ms.patterns && (
-          <div class="ftp">
-            <div class="ftp__img"><img src={ms.patterns.img} alt="Arrow board display patterns" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.ftp__img').remove()" /></div>
-            <div class="ftp__txt">
-              <p class="un__k un__k--dk"><span></span>Display Patterns</p>
-              <h3>Arrows, chevrons and caution modes.</h3>
-              <dl>{ms.patterns.lines.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
-              {ms.options && (<><p class="ftp__k">Available Options</p><ul class="ftp__opts">{ms.options.map((o) => <li>{o}</li>)}</ul></>)}
-            </div>
-          </div>
-        )}
-      </div>
-    </section>
-  )}
-
-  <slot name="after-overview" />
-
-  <!-- ============ GALLERY ============ -->
-  {gallery.length > 0 && (
-    <section class="us us--dark" id="gallery">
-      <div class="wrap">
-        <div class="us__h">
-          <p class="un__k"><span></span>Gallery</p>
-          <h2>See it <em>on the job.</em></h2>
-        </div>
-        <ul class={`gl gl--${gallery.length}`}>
-          {gallery.map((g, i) => (
-            <li class={g.product ? 'gl--prod' : ''}>
-              <button type="button" data-gl={i} aria-label={`Open ${g.alt}`}>
-                {g.video ? <video src={g.video} poster={g.src} muted loop playsinline autoplay preload="metadata"></video> : <img src={g.src} alt={g.alt} loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('li').remove()" />}
-                {g.video && <span class="gl__play" aria-hidden="true">Video</span>}
-              </button>
-            </li>
-          ))}
-        </ul>
-      </div>
-      <dialog class="glb" data-glb aria-label="Gallery">
-        <button type="button" class="glb__x" data-glb-x aria-label="Close">×</button>
-        <button type="button" class="glb__nv glb__nv--p" data-glb-p aria-label="Previous">‹</button>
-        <div class="glb__v" data-glb-v></div>
-        <button type="button" class="glb__nv glb__nv--n" data-glb-n aria-label="Next">›</button>
-        <script type="application/json" data-glb-list set:html={JSON.stringify(gallery)} />
-      </dialog>
-    </section>
-  )}
 
   <!-- ============ SPECS ============ -->
   <section class="us" id="specs">
@@ -319,6 +260,10 @@ const USE_IC = ['M12 3l9 16H3z M12 10v4 M12 17v.01', 'M4 17l5-5 4 4 7-8', 'M12 2
 
   </>)}
 
+  <slot name="after-overview" />
+
+  <TrustLine />
+
   <!-- ============ HOW IT WORKS ============ -->
   <section class="us us--haze" id="how">
     <div class="wrap">
@@ -336,46 +281,34 @@ const USE_IC = ['M12 3l9 16H3z M12 10v4 M12 17v.01', 'M4 17l5-5 4 4 7-8', 'M12 2
     </div>
   </section>
 
-  <!-- ============ MORE ============ -->
-  {related.length > 0 && (
-    <section class="us">
+  <!-- ============ GALLERY ============ -->
+  {gallery.length > 0 && (
+    <section class="us us--dark" id="gallery">
       <div class="wrap">
-        <div class="us__h us__h--row">
-          <div>
-            <p class="un__k un__k--dk"><span></span>More {kind.toLowerCase()}</p>
-            <h2>Complete <em>the setup.</em></h2>
-          </div>
-          <a href={backHref} class="ub ub--line">See All {kind}<Fragment set:html={AR} /></a>
+        <div class="us__h">
+          <p class="un__k"><span></span>Gallery</p>
+          <h2>See it <em>on the job.</em></h2>
         </div>
-        <ul class="mr">
-          {related.slice(0, 4).map((r) => (
-            <li><a href={`/products/${r.handle}`}><span class="mr__i"><img src={cutouts[r.handle] || img(r.featuredImage?.url, 500)} alt="" loading="lazy" /></span><b>{unitShort(r)}</b><span class="mr__go">View<Fragment set:html={AR} /></span></a></li>
+        <ul class={`gl gl--${gallery.length}`}>
+          {gallery.map((g, i) => (
+            <li class={g.product ? 'gl--prod' : ''}>
+              <button type="button" data-gl={i} aria-label={`Open ${g.alt}`}>
+                {g.video ? <video src={g.video} poster={g.src} muted loop playsinline autoplay preload="metadata"></video> : <img src={g.src} alt={g.alt} loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('li').remove()" />}
+                {g.video && <span class="gl__play" aria-hidden="true">Video</span>}
+              </button>
+            </li>
           ))}
         </ul>
       </div>
+      <dialog class="glb" data-glb aria-label="Gallery">
+        <button type="button" class="glb__x" data-glb-x aria-label="Close">×</button>
+        <button type="button" class="glb__nv glb__nv--p" data-glb-p aria-label="Previous">‹</button>
+        <div class="glb__v" data-glb-v></div>
+        <button type="button" class="glb__nv glb__nv--n" data-glb-n aria-label="Next">›</button>
+        <script type="application/json" data-glb-list set:html={JSON.stringify(gallery)} />
+      </dialog>
     </section>
   )}
-
-  <!-- ============ QUESTIONS ============ -->
-  <section class="us us--haze" id="faq">
-    <div class="wrap fq">
-      <div>
-        <p class="un__k un__k--dk"><span></span>Questions</p>
-        <h2 class="fq__h">Good <em>questions.</em></h2>
-        <p class="fq__p">Ask our AI assistant anything about the {short}, or call <a href={PHONE_TEL}>{PHONE}</a>.</p>
-        <button type="button" class="ub ub--dark" data-ask><span class="ub__ai">AI</span>Ask a Question</button>
-      </div>
-      <div class="fq__list">{faqs.map(([q, a], i) => <details open={i === 0}><summary>{q}</summary><p>{a}</p></details>)}</div>
-    </div>
-  </section>
-
-  <!-- ============ CTA ============ -->
-  <section class="ucta">
-    <div class="wrap ucta__in">
-      <div><h2>Need {short.toLowerCase().startsWith('a') ? 'an' : 'a'} {short} <em>on your job?</em></h2><p>Delivered across NJ, NY, PA and CT. Daily, weekly and monthly rates.</p></div>
-      <div class="ucta__b"><a href={quote} class="ub ub--red">Request a Quote<Fragment set:html={AR} /></a><a href={PHONE_TEL} class="ub ub--glass">Call {PHONE}</a></div>
-    </div>
-  </section>
 
   <!-- printable spec sheet -->
   <div class="usheet" aria-hidden="true">
@@ -500,6 +433,8 @@ const USE_IC = ['M12 3l9 16H3z M12 10v4 M12 17v.01', 'M4 17l5-5 4 4 7-8', 'M12 2
 </script>
 
 <style>
+  /* gallery hides itself if none of its photos load */
+  #gallery:not(:has(.gl li)) { display: none; }
   .un { background: #fff; }
   .un__k { display: flex; align-items: center; gap: 12px; margin: 0 0 14px; color: var(--gold); font-size: .78rem; letter-spacing: .18em; text-transform: uppercase; font-variation-settings: 'wght' 720; }
   .un__k span { width: 30px; height: 3px; border-radius: 2px; background: var(--red); }
